@@ -30,8 +30,9 @@ type Props = {
 export function EventMenu({ event }: Props) {
   const { t } = useT();
 
+  // Non-modal: leaves the page free of aria-hidden while the trigger keeps focus.
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger
         aria-label={t('actions')}
         className="-my-1 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"

@@ -162,3 +162,15 @@ it('the search box filters the list', async ({ app }) => {
   await expect(app.locator('table')).toBeHidden();
   await expect(app.getByRole('status')).toContainText('No match');
 });
+
+it('the row menu leaves the page visible to screen readers', async ({
+  app,
+}) => {
+  await openRowMenu(app, PEOPLE.an.name);
+  await expect(app.getByRole('menuitem').first()).toBeVisible();
+
+  await expect(app.locator('[aria-hidden="true"]:has(table)')).toHaveCount(0);
+
+  await app.keyboard.press('Escape');
+  await expect(app.getByRole('menu')).toBeHidden();
+});
