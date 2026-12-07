@@ -21,7 +21,7 @@ const parseDays = (text: string) =>
   text.trim() === 'Today' ? 0 : Number.parseInt(text, 10);
 
 test.beforeEach(async ({ app }) => {
-  await openTab(app, 'Memorials');
+  await openTab(app, 'Calendar');
 });
 
 it('shows the heading, today in the lunar calendar and the columns', async ({
@@ -34,7 +34,7 @@ it('shows the heading, today in the lunar calendar and the columns', async ({
   ).toBeVisible();
 
   await expect(
-    app.getByText(/^Today is \d{1,2} [A-Z][a-z]{2} in the lunar calendar$/),
+    app.getByText(/^Today is \d{1,2} [A-Z][a-z]{2,3} in the lunar calendar$/),
   ).toBeVisible();
 
   await expect(app.locator('thead').getByRole('columnheader')).toHaveText([
@@ -60,8 +60,8 @@ it('lists people with a full date of death, soonest first', async ({ app }) => {
   // An died on 10 Nov 1970; his row shows the lunar and solar dates
   const an = rows(app).filter({ hasText: PEOPLE.an.name });
   await expect(an).toHaveCount(1);
-  await expect(an.locator('td').nth(1)).toHaveText(/^\d{1,2} [A-Z][a-z]{2}$/);
-  await expect(an.locator('td').nth(2)).toHaveText(/^\d{1,2} [A-Z][a-z]{2}$/);
+  await expect(an.locator('td').nth(1)).toHaveText(/^\d{1,2} [A-Z][a-z]{2,3}$/);
+  await expect(an.locator('td').nth(2)).toHaveText(/^\d{1,2} [A-Z][a-z]{2,3}$/);
   await expect(an.locator('td').nth(3)).toHaveText('1970');
 
   // Only a year of death is known for nobody here; a living person never shows
@@ -97,7 +97,7 @@ it('clicking a row opens the person on the tree', async ({ app }) => {
   );
 
   await expect(panel(app)).toContainText(
-    /Memorial \d{1,2} [A-Z][a-z]{2} \(lunar\)/,
+    /Memorial \d{1,2} [A-Z][a-z]{2,3} \(lunar\)/,
   );
 });
 

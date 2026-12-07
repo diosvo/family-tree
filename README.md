@@ -1,6 +1,6 @@
 # 🌳 Vietnamese Family Tree
 
-A simple, friendly way to explore a family tree, understand kinship terms, and keep track of lunar memorial days.
+A simple, friendly way to explore a family tree, understand kinship terms, and keep track of lunar memorial days and birthdays.
 
 ![Family tree with kinship comparison and person panel](docs/ft.png)
 
@@ -25,10 +25,11 @@ It helps families remember where they come from, how relatives address one anoth
 - Switch between Vietnamese and English anytime.
 - Light, dark, or system theme, remembered across visits.
 
-**🕯️ Memorial days**
+**🗓️ Calendar**
 
 - Track lunar death anniversaries and see upcoming reminders.
 - View today’s lunar date and remaining days for each memorial.
+- See the birthdays of living relatives in the next 30 days, with the age they turn.
 
 **🤝 Kinship**
 

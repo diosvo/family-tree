@@ -60,7 +60,7 @@ it('selecting a person and switching tabs update the URL; Back undoes', async ({
   await expect(heading(app)).toContainText(PEOPLE.an.name);
   await expect(app).toHaveURL(new RegExp(`person=${PEOPLE.an.id}\\b`));
 
-  await openTab(app, 'Memorials');
+  await openTab(app, 'Calendar');
   await expect(app).toHaveURL(/tab=memorials/);
 
   await app.goBack();

@@ -77,7 +77,7 @@ it('clicking a card opens the person panel and names the house', async ({
   await expect(panel(app)).toContainText('Male · 1925–1995');
 
   await expect(panel(app)).toContainText(
-    /Memorial \d{1,2} [A-Z][a-z]{2} \(lunar\)/,
+    /Memorial \d{1,2} [A-Z][a-z]{2,3} \(lunar\)/,
   );
 
   await expect(app.getByRole('heading', { level: 1 })).toHaveText(

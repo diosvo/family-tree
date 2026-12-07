@@ -288,3 +288,22 @@ export function nextMemorial(d: number, m: number, now: Date) {
 
   return { days: Math.round((+date - +today) / 86400000), date };
 }
+
+/**
+ * Next solar birthday from a full date of birth, how many days away it is and
+ * the age then; 29 Feb falls on 1 Mar in common years.
+ */
+export function nextBirthday(born: Date, now: Date) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const y = now.getFullYear();
+
+  const date = [y, y + 1]
+    .map((yy) => new Date(yy, born.getMonth(), born.getDate()))
+    .find((x) => x >= today)!;
+
+  return {
+    days: Math.round((+date - +today) / 86400000),
+    date,
+    age: date.getFullYear() - born.getFullYear(),
+  };
+}

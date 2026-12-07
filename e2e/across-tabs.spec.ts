@@ -22,7 +22,7 @@ const libraryRows = (app: Page) => app.locator('tbody tr');
 
 /** Visit every other read-only tab, then come back to Tree. */
 async function tourTabs(app: Page) {
-  for (const tab of ['Library', 'Memorials', 'Kinship', 'Tree']) {
+  for (const tab of ['Library', 'Calendar', 'Kinship', 'Tree']) {
     await openTab(app, tab);
   }
 }
@@ -68,7 +68,7 @@ it('"Everyone" is kept after visiting the other tabs', async ({ app }) => {
   await expect(treeNode(app, PEOPLE.van.id)).toBeVisible();
 });
 
-it('the search box is shared by the Tree, the Library and the Memorials', async ({
+it('the search box is shared by the Tree, the Library and the Calendar', async ({
   app,
 }) => {
   // Starts in the Library: on the Tree, the open dropdown covers the tab bar
@@ -77,7 +77,7 @@ it('the search box is shared by the Tree, the Library and the Memorials', async 
   await expect(libraryRows(app)).toHaveCount(1);
 
   // Vân is living, so she has no death anniversary
-  await openTab(app, 'Memorials');
+  await openTab(app, 'Calendar');
   await expect(searchBox(app)).toHaveValue(PEOPLE.van.name);
   await expect(app.getByTestId('search-results')).toBeHidden();
   await expect(app.locator('table')).toBeHidden();

@@ -1,7 +1,7 @@
 import { expect, it, langButton, nav, test } from './fixtures';
 
-const EN_TABS = ['Tree', 'Library', 'Memorials', 'Kinship'];
-const VI_TABS = ['Cây gia phả', 'Danh sách', 'Ngày giỗ', 'Xưng hô'];
+const EN_TABS = ['Tree', 'Library', 'Calendar', 'Kinship'];
+const VI_TABS = ['Cây gia phả', 'Danh sách', 'Lịch', 'Xưng hô'];
 
 test.describe('page shell', () => {
   it('has the page title', async ({ app }) => {

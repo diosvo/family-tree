@@ -3,17 +3,12 @@ import { CalendarOff, SearchX } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { deathYear } from '@/lib/family-data';
 import { useT } from '@/lib/i18n';
-import {
-  lunarLabel,
-  memorialOf,
-  nextMemorial,
-  solarLabel,
-  solarToLunar,
-} from '@/lib/lunar';
+import { lunarLabel, memorialOf, nextMemorial, solarLabel } from '@/lib/lunar';
 
 import { PersonRow, TablePage, td, th } from './PersonTable';
 
 import type { Person } from '@/lib/family-data';
+import type { ReactNode } from 'react';
 
 /** Anniversaries this close are highlighted. */
 const SOON = 30;
@@ -23,10 +18,18 @@ type Props = {
   /** `people` is narrowed by the search box. */
   searching: boolean;
   now: Date | null;
+  /** Switch between the calendar views, shown above the heading. */
+  views: ReactNode;
   onSelect: (id: string) => void;
 };
 
-export function MemorialList({ people, searching, now, onSelect }: Props) {
+export function MemorialList({
+  people,
+  searching,
+  now,
+  views,
+  onSelect,
+}: Props) {
   const { t, lang } = useT();
 
   const upcoming = now
@@ -39,21 +42,12 @@ export function MemorialList({ people, searching, now, onSelect }: Props) {
         .sort((a, b) => a.days - b.days)
     : [];
 
-  const todayLunar = now && solarToLunar(now);
-
   return (
     <TablePage
-      toolbarClassName="items-baseline"
       toolbar={
         <>
+          {views}
           <p className="text-sm">{t('upcoming')}</p>
-          {todayLunar && (
-            <p className="text-xs text-muted-foreground">
-              {t('todayLunar', {
-                d: lunarLabel(todayLunar.day, todayLunar.month, lang),
-              })}
-            </p>
-          )}
         </>
       }
     >

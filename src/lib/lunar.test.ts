@@ -5,6 +5,7 @@ import {
   lunarLabel,
   lunarToSolar,
   memorialOf,
+  nextBirthday,
   nextMemorial,
   normalizeDate,
   parseDate,
@@ -99,6 +100,32 @@ describe('nextMemorial', () => {
   it('moves to next year once this year’s has passed', () => {
     const { date } = nextMemorial(15, 8, d('2024-09-18'));
     expect(toISODate(date)).toBe('2025-10-06');
+  });
+});
+
+describe('nextBirthday', () => {
+  it('counts the days to the next birthday and the age then', () => {
+    const { days, date, age } = nextBirthday(d('1950-09-17'), d('2024-09-10'));
+    expect(days).toBe(7);
+    expect(toISODate(date)).toBe('2024-09-17');
+    expect(age).toBe(74);
+  });
+
+  it('is 0 on the day itself, whatever the time', () => {
+    const now = d('2024-09-17');
+    now.setHours(22, 30);
+    expect(nextBirthday(d('1950-09-17'), now).days).toBe(0);
+  });
+
+  it('moves to next year once this year’s has passed', () => {
+    const { date, age } = nextBirthday(d('1950-01-05'), d('2024-12-30'));
+    expect(toISODate(date)).toBe('2025-01-05');
+    expect(age).toBe(75);
+  });
+
+  it('falls on 1 March for 29 February in common years', () => {
+    const { date } = nextBirthday(d('2000-02-29'), d('2025-02-20'));
+    expect(toISODate(date)).toBe('2025-03-01');
   });
 });
 

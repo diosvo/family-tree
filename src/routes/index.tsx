@@ -10,6 +10,7 @@ import { ArrowLeftRight, Plus, Sprout } from 'lucide-react';
 import { AdminButton } from '@/components/AdminButton';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorNotice } from '@/components/ErrorNotice';
+import { BirthdayList } from '@/components/family/BirthdayList';
 import { CompareBar } from '@/components/family/CompareBar';
 import { KinshipView } from '@/components/family/KinshipView';
 import { Library } from '@/components/family/Library';
@@ -36,6 +37,7 @@ import {
 } from '@/lib/family-data';
 import { FamilyProvider, useFamily } from '@/lib/family-store';
 import { LANGS, LangProvider, useT } from '@/lib/i18n';
+import { lunarLabel, solarToLunar } from '@/lib/lunar';
 import { btn, btnPrimary } from '@/lib/utils';
 import { loadFamily } from '@/server/family';
 
@@ -43,11 +45,15 @@ const TABS = [
   'tree',
   'library',
   'memorials',
+  'birthdays',
   'kinship',
   'suggestions',
 ] as const;
 
 type Tab = (typeof TABS)[number];
+
+/** Views under the Calendar tab, switched inside it; its nav button opens the first. */
+const CALENDAR = ['memorials', 'birthdays'] as const satisfies Tab[];
 
 /**
  * What the URL keeps, so a link opens the same view: the tab (absent = tree),
@@ -74,12 +80,13 @@ export const Route = createFileRoute('/')({
       {
         name: 'description',
         content:
-          'Explore the family tree, relatives, memorial days, and corrections.',
+          'Explore the family tree, relatives, memorial days, birthdays, and corrections.',
       },
       { property: 'og:title', content: 'Gia Phả — Family Tree' },
       {
         property: 'og:description',
-        content: 'Explore the family tree, relatives, and memorial days.',
+        content:
+          'Explore the family tree, relatives, memorial days, and birthdays.',
       },
     ],
   }),
@@ -237,9 +244,31 @@ function App() {
   const tabs: Array<{ value: Tab; label: string }> = [
     { value: 'tree', label: t('tree') },
     { value: 'library', label: t('library') },
-    { value: 'memorials', label: t('memorials') },
+    { value: 'memorials', label: t('calendar') },
     { value: 'kinship', label: t('kinship') },
   ];
+
+  /** The nav button lit up: every calendar view shares one. */
+  const navTab: Tab = tab === 'birthdays' ? 'memorials' : tab;
+
+  const todayLunar = now && solarToLunar(now);
+
+  const calendarViews = (
+    <div className="flex basis-full flex-wrap items-center justify-between gap-2">
+      <Segmented
+        value={tab}
+        onChange={setTab}
+        options={CALENDAR.map((v) => ({ value: v, label: t(v) }))}
+      />
+      {todayLunar && (
+        <p className="text-xs text-muted-foreground">
+          {t('todayLunar', {
+            d: lunarLabel(todayLunar.day, todayLunar.month, lang),
+          })}
+        </p>
+      )}
+    </div>
+  );
 
   if (isAdmin)
     tabs.push({
@@ -290,8 +319,8 @@ function App() {
             <button
               key={x.value}
               onClick={() => setTab(x.value)}
-              aria-current={tab === x.value ? 'page' : undefined}
-              className={`border-b-2 py-2 whitespace-nowrap ${tab === x.value ? 'border-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+              aria-current={navTab === x.value ? 'page' : undefined}
+              className={`border-b-2 py-2 whitespace-nowrap ${navTab === x.value ? 'border-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
             >
               {x.label}
             </button>
@@ -395,6 +424,16 @@ function App() {
             people={results}
             searching={!!q}
             now={now}
+            views={calendarViews}
+            onSelect={select}
+          />
+        )}
+        {!empty && tab === 'birthdays' && (
+          <BirthdayList
+            people={results}
+            searching={!!q}
+            now={now}
+            views={calendarViews}
             onSelect={select}
           />
         )}
