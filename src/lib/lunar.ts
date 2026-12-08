@@ -181,14 +181,12 @@ export function lunarToSolar(day: number, month: number, year: number): Date {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** English month names, fixed: browsers differ on "Sep" and "Sept". */
+const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+
 /** Lunar day for display: "12-10" in Vietnamese, "12 Oct" in English. */
 export const lunarLabel = (day: number, month: number, lang: Lang) =>
-  lang === 'vi'
-    ? `${pad(day)}-${pad(month)}`
-    : new Date(2001, month - 1, day).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'short',
-      });
+  lang === 'vi' ? `${pad(day)}-${pad(month)}` : `${day} ${MONTHS[month - 1]}`;
 
 /**
  * Lunar day and month of the death anniversary (ngày giỗ), from a full solar
@@ -207,7 +205,7 @@ export function memorialOf(deathDate: string | undefined) {
 export const solarLabel = (date: Date, lang: Lang) =>
   lang === 'vi'
     ? `${pad(date.getDate())}-${pad(date.getMonth() + 1)}`
-    : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    : `${date.getDate()} ${MONTHS[date.getMonth()]}`;
 
 export type Calendar = 'solar' | 'lunar';
 export const CALENDARS: Calendar[] = ['solar', 'lunar'];
@@ -277,16 +275,23 @@ export function normalizeDate(s: string): string | undefined {
   return /^\d{4}$/.test(s.trim()) ? s.trim() : undefined;
 }
 
+const startOfDay = (d: Date) =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+/** Whole days between two midnights; rounding absorbs daylight saving. */
+const daysFrom = (today: Date, date: Date) =>
+  Math.round((+date - +today) / 86400000);
+
 /** Next solar occurrence of a lunar day and how many days away it is. */
 export function nextMemorial(d: number, m: number, now: Date) {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const today = startOfDay(now);
   const y = now.getFullYear();
 
   const date = [y - 1, y, y + 1]
     .map((yy) => lunarToSolar(d, m, yy))
     .find((x) => x >= today)!;
 
-  return { days: Math.round((+date - +today) / 86400000), date };
+  return { days: daysFrom(today, date), date };
 }
 
 /**
@@ -294,15 +299,14 @@ export function nextMemorial(d: number, m: number, now: Date) {
  * the age then; 29 Feb falls on 1 Mar in common years.
  */
 export function nextBirthday(born: Date, now: Date) {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const y = now.getFullYear();
+  const today = startOfDay(now);
+  const on = (y: number) => new Date(y, born.getMonth(), born.getDate());
 
-  const date = [y, y + 1]
-    .map((yy) => new Date(yy, born.getMonth(), born.getDate()))
-    .find((x) => x >= today)!;
+  let date = on(today.getFullYear());
+  if (date < today) date = on(today.getFullYear() + 1);
 
   return {
-    days: Math.round((+date - +today) / 86400000),
+    days: daysFrom(today, date),
     date,
     age: date.getFullYear() - born.getFullYear(),
   };
