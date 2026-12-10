@@ -5,7 +5,7 @@ import { Download, Inbox } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { useFamily } from '@/lib/family-store';
 import { useT } from '@/lib/i18n';
-import { btn, btnPrimary } from '@/lib/utils';
+import { btn, btnPrimary, downloadFile } from '@/lib/utils';
 
 import type { Suggestion } from '@/lib/family-store';
 import type { Key } from '@/lib/i18n';
@@ -51,15 +51,11 @@ export function SuggestionList({
     try {
       const doc = await exportFamily();
 
-      const blob = new Blob([JSON.stringify(doc, null, 2)], {
-        type: 'application/json',
-      });
-
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `family-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      downloadFile(
+        `family-${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify(doc, null, 2),
+        'application/json',
+      );
     } catch (error) {
       reportError(error);
     }
