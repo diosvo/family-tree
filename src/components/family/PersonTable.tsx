@@ -1,4 +1,8 @@
+import { SearchX } from 'lucide-react';
+
+import { EmptyState } from '@/components/EmptyState';
 import { genderVars } from '@/lib/family-data';
+import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 import { CourtesyName } from './PersonParts';
@@ -41,14 +45,30 @@ export function TablePage({
   );
 }
 
+/** In place of the table when the search or filters leave nobody. */
+export function NoMatch() {
+  const { t } = useT();
+
+  return (
+    <EmptyState
+      icon={SearchX}
+      title={t('noMatch')}
+      description={t('noFilterMatch')}
+    />
+  );
+}
+
 /** Clickable row tinted by gender; the first cell is the person's name. */
 export function PersonRow({
   person,
   onSelect,
+  actions,
   children,
 }: {
   person: Person;
   onSelect: (id: string) => void;
+  /** Last cell, e.g. a menu; using it does not select the row. */
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -67,6 +87,12 @@ export function PersonRow({
         </span>
       </td>
       {children}
+      {actions && (
+        // React events bubble through portals, so this covers menus too.
+        <td className={`${td} w-8 pr-0`} onClick={(e) => e.stopPropagation()}>
+          {actions}
+        </td>
+      )}
     </tr>
   );
 }

@@ -1,21 +1,25 @@
 import {
   PEOPLE,
+  downloadReminders,
   expect,
+  googleLink,
   it,
   langButton,
   nav,
+  openRowMenu,
   openTab,
   panel,
+  rows,
   test,
 } from './fixtures';
 
-import type { Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 
-/** Anniversaries this close are highlighted (MemorialList.SOON). */
+/** Anniversaries this close are highlighted (CalendarTab's SOON). */
 const SOON = 30;
 
-const rows = (app: Page) => app.locator('tbody tr');
-const daysCell = (row: ReturnType<typeof rows>) => row.locator('td').last();
+/** The days left; the last cell holds the row menu. */
+const daysCell = (row: Locator) => row.locator('td:nth-last-child(2)');
 
 const parseDays = (text: string) =>
   text.trim() === 'Today' ? 0 : Number.parseInt(text, 10);
@@ -34,7 +38,7 @@ it('shows the heading, today in the lunar calendar and the columns', async ({
   ).toBeVisible();
 
   await expect(
-    app.getByText(/^Today is \d{1,2} [A-Z][a-z]{2,3} in the lunar calendar$/),
+    app.getByText(/^Today is \d{1,2} [A-Z][a-z]{2} in the lunar calendar$/),
   ).toBeVisible();
 
   await expect(app.locator('thead').getByRole('columnheader')).toHaveText([
@@ -43,13 +47,15 @@ it('shows the heading, today in the lunar calendar and the columns', async ({
     'Solar',
     'Died in',
     'Days left',
+    'Actions',
   ]);
 });
 
 it('lists people with a full date of death, soonest first', async ({ app }) => {
   await expect(rows(app).first()).toBeVisible();
 
-  const texts = await rows(app).locator('td:last-child').allTextContents();
+  const texts = await daysCell(rows(app)).allTextContents();
+
   const days = texts.map(parseDays);
 
   expect(days.length).toBeGreaterThan(0);
@@ -60,8 +66,8 @@ it('lists people with a full date of death, soonest first', async ({ app }) => {
   // An died on 10 Nov 1970; his row shows the lunar and solar dates
   const an = rows(app).filter({ hasText: PEOPLE.an.name });
   await expect(an).toHaveCount(1);
-  await expect(an.locator('td').nth(1)).toHaveText(/^\d{1,2} [A-Z][a-z]{2,3}$/);
-  await expect(an.locator('td').nth(2)).toHaveText(/^\d{1,2} [A-Z][a-z]{2,3}$/);
+  await expect(an.locator('td').nth(1)).toHaveText(/^\d{1,2} [A-Z][a-z]{2}$/);
+  await expect(an.locator('td').nth(2)).toHaveText(/^\d{1,2} [A-Z][a-z]{2}$/);
   await expect(an.locator('td').nth(3)).toHaveText('1970');
 
   // Only a year of death is known for nobody here; a living person never shows
@@ -97,8 +103,30 @@ it('clicking a row opens the person on the tree', async ({ app }) => {
   );
 
   await expect(panel(app)).toContainText(
-    /Memorial \d{1,2} [A-Z][a-z]{2,3} \(lunar\)/,
+    /Memorial \d{1,2} [A-Z][a-z]{2} \(lunar\)/,
   );
+});
+
+it('the row menu offers the next memorial and ten years of reminders', async ({
+  app,
+}) => {
+  await openRowMenu(app, PEOPLE.an.name);
+
+  const href = await googleLink(app);
+
+  expect(href.searchParams.get('text')).toBe(
+    `Death anniversary of ${PEOPLE.an.name}`,
+  );
+
+  // The lunar day moves every year, so Google only gets the next one
+  expect(href.searchParams.get('dates')).toMatch(/^\d{8}\/\d{8}$/);
+  expect(href.searchParams.has('recur')).toBe(false);
+
+  const { text } = await downloadReminders(app);
+  expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(10);
+  expect(text).toContain('BEGIN:VALARM');
+
+  await expect(app.locator('.react-flow')).toBeHidden();
 });
 
 it('Vietnamese shows lunar dates as day-month', async ({ app }) => {

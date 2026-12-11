@@ -30,6 +30,7 @@ It helps families remember where they come from, how relatives address one anoth
 - Track lunar death anniversaries and see upcoming reminders.
 - View today’s lunar date and remaining days for each memorial.
 - See the birthdays of living relatives in the next 30 days, with the age they turn.
+- Share any date by Messages, Zalo or Messenger from your phone, add it to Google Calendar, or download it with reminders the day before and on the day (Apple Calendar, Outlook…). A memorial file covers the next 10 years, since the lunar date moves every year.
 
 **🤝 Kinship**
 

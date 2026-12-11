@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+
 import { test as base, expect } from '@playwright/test';
 
 import type { Locator, Page } from '@playwright/test';
@@ -165,3 +167,34 @@ export async function loginAsAdmin(page: Page) {
 /** The VI / EN switch (exact: React Flow's "Fit View" also contains "vi"). */
 export const langButton = (page: Page, lang: Lang) =>
   page.getByRole('button', { name: lang.toUpperCase(), exact: true });
+
+/** Rows of the table on the current tab. */
+export const rows = (page: Page) => page.locator('tbody tr');
+
+/** Open the ⋮ menu of the calendar row for `name`. */
+export async function openRowMenu(page: Page, name: string) {
+  await rows(page)
+    .filter({ hasText: name })
+    .getByRole('button', { name: 'Actions' })
+    .click();
+}
+
+/** The open row menu's Google Calendar link. */
+export async function googleLink(page: Page) {
+  const link = page.getByRole('menuitem', { name: 'Add to Google Calendar' });
+  await expect(link).toHaveAttribute('target', '_blank');
+
+  return new URL((await link.getAttribute('href'))!);
+}
+
+/** Choose "Get reminders" in the open row menu; the downloaded file. */
+export async function downloadReminders(page: Page) {
+  const download = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: /Get reminders/ }).click();
+  const file = await download;
+
+  return {
+    name: file.suggestedFilename(),
+    text: await readFile(await file.path(), 'utf8'),
+  };
+}

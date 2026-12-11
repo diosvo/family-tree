@@ -10,11 +10,10 @@ import { ArrowLeftRight, Plus, Sprout } from 'lucide-react';
 import { AdminButton } from '@/components/AdminButton';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorNotice } from '@/components/ErrorNotice';
-import { BirthdayList } from '@/components/family/BirthdayList';
+import { CalendarTab } from '@/components/family/CalendarTab';
 import { CompareBar } from '@/components/family/CompareBar';
 import { KinshipView } from '@/components/family/KinshipView';
 import { Library } from '@/components/family/Library';
-import { MemorialList } from '@/components/family/MemorialList';
 import { PersonForm } from '@/components/family/PersonForm';
 import { PersonPanel } from '@/components/family/PersonPanel';
 import { SuggestionList } from '@/components/family/SuggestionList';
@@ -24,6 +23,7 @@ import { SearchBox } from '@/components/SearchBox';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Dialog } from '@/components/ui/dialog';
 import { Segmented } from '@/components/ui/segmented';
+import { CALENDAR_VIEWS } from '@/lib/calendar-event';
 import {
   familyAround,
   generationLevels,
@@ -37,23 +37,18 @@ import {
 } from '@/lib/family-data';
 import { FamilyProvider, useFamily } from '@/lib/family-store';
 import { LANGS, LangProvider, useT } from '@/lib/i18n';
-import { lunarLabel, solarToLunar } from '@/lib/lunar';
 import { btn, btnPrimary } from '@/lib/utils';
 import { loadFamily } from '@/server/family';
 
 const TABS = [
   'tree',
   'library',
-  'memorials',
-  'birthdays',
+  ...CALENDAR_VIEWS,
   'kinship',
   'suggestions',
 ] as const;
 
 type Tab = (typeof TABS)[number];
-
-/** Views under the Calendar tab, switched inside it; its nav button opens the first. */
-const CALENDAR = ['memorials', 'birthdays'] as const satisfies Tab[];
 
 /**
  * What the URL keeps, so a link opens the same view: the tab (absent = tree),
@@ -244,31 +239,13 @@ function App() {
   const tabs: Array<{ value: Tab; label: string }> = [
     { value: 'tree', label: t('tree') },
     { value: 'library', label: t('library') },
-    { value: 'memorials', label: t('calendar') },
+    { value: CALENDAR_VIEWS[0], label: t('calendar') },
     { value: 'kinship', label: t('kinship') },
   ];
 
-  /** The nav button lit up: every calendar view shares one. */
-  const navTab: Tab = tab === 'birthdays' ? 'memorials' : tab;
-
-  const todayLunar = now && solarToLunar(now);
-
-  const calendarViews = (
-    <div className="flex basis-full flex-wrap items-center justify-between gap-2">
-      <Segmented
-        value={tab}
-        onChange={setTab}
-        options={CALENDAR.map((v) => ({ value: v, label: t(v) }))}
-      />
-      {todayLunar && (
-        <p className="text-xs text-muted-foreground">
-          {t('todayLunar', {
-            d: lunarLabel(todayLunar.day, todayLunar.month, lang),
-          })}
-        </p>
-      )}
-    </div>
-  );
+  const calendarView = CALENDAR_VIEWS.find((v) => v === tab);
+  /** The nav button lit up: the calendar views share one. */
+  const navTab: Tab = calendarView ? CALENDAR_VIEWS[0] : tab;
 
   if (isAdmin)
     tabs.push({
@@ -419,21 +396,13 @@ function App() {
             onSelect={select}
           />
         )}
-        {!empty && tab === 'memorials' && (
-          <MemorialList
+        {!empty && calendarView && (
+          <CalendarTab
+            view={calendarView}
+            onView={setTab}
             people={results}
             searching={!!q}
             now={now}
-            views={calendarViews}
-            onSelect={select}
-          />
-        )}
-        {!empty && tab === 'birthdays' && (
-          <BirthdayList
-            people={results}
-            searching={!!q}
-            now={now}
-            views={calendarViews}
             onSelect={select}
           />
         )}

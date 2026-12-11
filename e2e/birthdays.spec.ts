@@ -1,11 +1,15 @@
 import {
+  downloadReminders,
   expect,
+  googleLink,
   gotoApp,
   it,
   langButton,
   nav,
+  openRowMenu,
   openTab,
   panel,
+  rows,
   test,
 } from './fixtures';
 
@@ -15,8 +19,6 @@ import type { Page } from '@playwright/test';
  * The clock is fixed so the next 30 days hold a known set of seed birthdays:
  * from 1 Sep 2026, Lực (9 Sep), Nam (14 Sep), Thu (17 Sep) and Dũng (25 Sep).
  */
-
-const rows = (app: Page) => app.locator('tbody tr');
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 8, 1, 9));
@@ -42,6 +44,7 @@ it('shows the Birthdays view under the Calendar tab', async ({ page }) => {
     'Birthday',
     'Turns',
     'Days left',
+    'Actions',
   ]);
 });
 
@@ -59,11 +62,16 @@ it('lists living people born in the next 30 days, soonest first', async ({
 
   await expect(rows(page).first().locator('td')).toHaveText([
     /Mai Văn Lực/,
-    // en-GB writes September as "Sept"
-    /^9 Sept?$/,
+    '9 Sep',
     '40',
     '8 days',
+    '',
   ]);
+
+  // Only a birthday today would stand out
+  await expect(rows(page).first().locator('td').nth(3)).toHaveClass(
+    /text-muted-foreground/,
+  );
 
   // Lan was born on 5 Sep but has died
   await expect(rows(page).filter({ hasText: 'Phạm Thị Lan' })).toHaveCount(0);
@@ -115,4 +123,93 @@ it('the search box filters the list', async ({ page }) => {
   await box.fill('Phạm Thị Ngọc');
   await expect(page.locator('table')).toBeHidden();
   await expect(page.getByRole('status')).toContainText('No match');
+});
+
+it('the row menu adds the birthday to a calendar without opening the person', async ({
+  page,
+}) => {
+  await openRowMenu(page, 'Nguyễn Văn Nam');
+
+  const href = await googleLink(page);
+  expect(href.hostname).toBe('calendar.google.com');
+  expect(href.searchParams.get('text')).toBe('Nguyễn Văn Nam’s birthday');
+  expect(href.searchParams.get('dates')).toBe('20260914/20260915');
+  expect(href.searchParams.get('recur')).toBe('RRULE:FREQ=YEARLY');
+
+  const ics = await downloadReminders(page);
+  expect(ics.name).toBe('Nguyễn Văn Nam’s birthday.ics');
+  expect(ics.text).toContain('DTSTART;VALUE=DATE:20260914');
+  expect(ics.text).toContain('RRULE:FREQ=YEARLY');
+
+  await expect(page.getByRole('menu')).toBeHidden();
+
+  await expect(
+    nav(page).getByRole('button', { name: 'Calendar' }),
+  ).toHaveAttribute('aria-current', 'page');
+});
+
+const NAM_TEXT =
+  'Nguyễn Văn Nam’s birthday: 14/09/2026. Born 14/09/2005.\nhttps://calendar.google.com/';
+
+const shareNam = async (page: Page) => {
+  await openRowMenu(page, 'Nguyễn Văn Nam');
+  await page.getByRole('menuitem', { name: /^Share/ }).click();
+};
+
+it('Share opens the phone’s share sheet with the message', async ({ page }) => {
+  await page.evaluate(() => {
+    const w = window as unknown as { shared: ShareData[] };
+    w.shared = [];
+
+    navigator.share = (data?: ShareData) => {
+      w.shared.push(data!);
+
+      return Promise.resolve();
+    };
+  });
+
+  await shareNam(page);
+
+  const shared = await page.evaluate(
+    () => (window as unknown as { shared: ShareData[] }).shared,
+  );
+
+  expect(shared).toHaveLength(1);
+  expect(shared[0].title).toBe('Nguyễn Văn Nam’s birthday');
+  expect(shared[0].text?.startsWith(NAM_TEXT)).toBe(true);
+  await expect(page.getByRole('menu')).toBeHidden();
+  await expect(page.getByRole('alert')).toBeHidden();
+});
+
+it('Share copies the message where the browser cannot share', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'share', { value: undefined }),
+  );
+
+  await shareNam(page);
+
+  await expect(
+    page.getByRole('menuitem', { name: /Copied — paste it into a message/ }),
+  ).toBeVisible();
+
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.startsWith(NAM_TEXT)).toBe(true);
+});
+
+it('a birthday today stands out', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 8, 9, 9));
+  await page.reload();
+
+  const days = rows(page).first().locator('td').nth(3);
+  await expect(days).toHaveText('Today');
+  await expect(days).toHaveClass(/font-bold/);
+
+  await expect(rows(page).nth(1).locator('td').nth(3)).toHaveClass(
+    /text-muted-foreground/,
+  );
 });

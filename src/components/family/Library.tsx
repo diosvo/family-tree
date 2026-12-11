@@ -1,8 +1,5 @@
 import { useMemo, useState } from 'react';
 
-import { SearchX } from 'lucide-react';
-
-import { EmptyState } from '@/components/EmptyState';
 import { Segmented } from '@/components/ui/segmented';
 import { SelectField } from '@/components/ui/select-field';
 import { birthYear, deathYear, isDeceased } from '@/lib/family-data';
@@ -11,7 +8,7 @@ import { CALENDARS } from '@/lib/lunar';
 import { btn } from '@/lib/utils';
 
 import { CalendarDate, DeceasedMark } from './PersonParts';
-import { PersonRow, TablePage, td, th } from './PersonTable';
+import { NoMatch, PersonRow, TablePage, td, th } from './PersonTable';
 
 import type { Gender, Person } from '@/lib/family-data';
 import type { Calendar } from '@/lib/lunar';
@@ -112,13 +109,7 @@ export function Library({ people, levels, now, onSelect }: Props) {
         </>
       }
     >
-      {!rows.length && (
-        <EmptyState
-          icon={SearchX}
-          title={t('noMatch')}
-          description={t('noFilterMatch')}
-        />
-      )}
+      {!rows.length && <NoMatch />}
       {rows.length > 0 && (
         <table className="w-full border-collapse text-sm">
           <thead>
