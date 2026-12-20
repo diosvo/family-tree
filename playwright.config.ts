@@ -75,7 +75,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run dev -- --port ${port} --strictPort`,
+    // Runs beside a `npm run dev` on 3000; Vite allows that only with --bypass-lock.
+    command: `npm run dev -- --port ${port} --strictPort --bypass-lock`,
     url: baseURL,
     env,
     // Locally an already running server (whatever store it uses) is reused.

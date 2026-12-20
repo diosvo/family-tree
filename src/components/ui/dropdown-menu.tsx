@@ -1,8 +1,8 @@
-import * as React from 'react';
-
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 
 import { cn } from '@/lib/utils';
+
+import type * as React from 'react';
 
 function DropdownMenu({
   ...props

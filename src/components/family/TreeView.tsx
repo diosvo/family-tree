@@ -24,7 +24,6 @@ import {
   lifespan,
 } from '@/lib/family-data';
 import { useT } from '@/lib/i18n';
-import { useTheme } from '@/lib/theme';
 
 import { DeceasedMark } from './PersonParts';
 
@@ -325,7 +324,6 @@ function Inner({
   onExpand,
 }: Props) {
   const rf = useReactFlow();
-  const { theme } = useTheme();
   const box = useRef<HTMLDivElement>(null);
   /** React Flow has measured its nodes; viewport calls are reliable from here. */
   const [ready, setReady] = useState(false);
@@ -431,7 +429,6 @@ function Inner({
         nodesDraggable={false}
         nodesConnectable={false}
         minZoom={0.1}
-        colorMode={theme}
         onInit={() => setReady(true)}
       >
         <Controls showInteractive={false} />
