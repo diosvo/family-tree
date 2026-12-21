@@ -129,14 +129,16 @@ it('the row menu offers the next memorial and ten years of reminders', async ({
   await expect(app.locator('.react-flow')).toBeHidden();
 });
 
-it('Vietnamese shows lunar dates as day-month', async ({ app }) => {
+it('Vietnamese shows lunar dates as day/month', async ({ app }) => {
   await langButton(app, 'vi').click();
   await expect(app.getByText('Ngày giỗ sắp tới')).toBeVisible();
 
-  await expect(app.getByText(/^Hôm nay là \d{2}-\d{2} âm lịch$/)).toBeVisible();
+  await expect(
+    app.getByText(/^Hôm nay là \d{2}\/\d{2} âm lịch$/),
+  ).toBeVisible();
 
   await expect(rows(app).first().locator('td').nth(1)).toHaveText(
-    /^\d{2}-\d{2}$/,
+    /^\d{2}\/\d{2}$/,
   );
 });
 

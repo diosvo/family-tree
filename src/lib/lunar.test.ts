@@ -163,9 +163,9 @@ describe('parseDate and normalizeDate', () => {
 
 describe('labels', () => {
   it('formats day-month in Vietnamese and a short month in English', () => {
-    expect(lunarLabel(5, 8, 'vi')).toBe('05-08');
+    expect(lunarLabel(5, 8, 'vi')).toBe('05/08');
     expect(lunarLabel(5, 8, 'en')).toBe('5 Aug');
-    expect(solarLabel(d('2024-11-20'), 'vi')).toBe('20-11');
+    expect(solarLabel(d('2024-11-20'), 'vi')).toBe('20/11');
     expect(solarLabel(d('2024-11-20'), 'en')).toBe('20 Nov');
   });
 

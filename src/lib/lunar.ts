@@ -184,9 +184,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** English month names, fixed: browsers differ on "Sep" and "Sept". */
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 
-/** Lunar day for display: "12-10" in Vietnamese, "12 Oct" in English. */
+/** Lunar day for display: "12/10" in Vietnamese, "12 Oct" in English. */
 export const lunarLabel = (day: number, month: number, lang: Lang) =>
-  lang === 'vi' ? `${pad(day)}-${pad(month)}` : `${day} ${MONTHS[month - 1]}`;
+  lang === 'vi' ? `${pad(day)}/${pad(month)}` : `${day} ${MONTHS[month - 1]}`;
 
 /**
  * Lunar day and month of the death anniversary (ngày giỗ), from a full solar
@@ -201,10 +201,10 @@ export function memorialOf(deathDate: string | undefined) {
   return { day, month };
 }
 
-/** Solar day and month for display: "20-11" in Vietnamese, "20 Nov" in English. */
+/** Solar day and month for display: "20/11" in Vietnamese, "20 Nov" in English. */
 export const solarLabel = (date: Date, lang: Lang) =>
   lang === 'vi'
-    ? `${pad(date.getDate())}-${pad(date.getMonth() + 1)}`
+    ? `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`
     : `${date.getDate()} ${MONTHS[date.getMonth()]}`;
 
 export type Calendar = 'solar' | 'lunar';

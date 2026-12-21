@@ -110,7 +110,7 @@ it('clicking a row opens the person on the tree', async ({ page }) => {
 it('Vietnamese shows dates as day-month', async ({ page }) => {
   await langButton(page, 'vi').click();
   await expect(page.getByText('Sinh nhật trong 30 ngày tới')).toBeVisible();
-  await expect(rows(page).first().locator('td').nth(1)).toHaveText('09-09');
+  await expect(rows(page).first().locator('td').nth(1)).toHaveText('09/09');
 });
 
 it('the search box filters the list', async ({ page }) => {

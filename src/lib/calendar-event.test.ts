@@ -23,7 +23,7 @@ const birthday: CalendarEvent = {
 const memorial: CalendarEvent = {
   uid: 'memorial-p1',
   title: 'Giỗ Nguyễn Văn An',
-  details: 'Ngày 15-08 âm lịch, mỗi năm một khác; nhớ nhé',
+  details: 'Ngày 15/08 âm lịch, mỗi năm một khác; nhớ nhé',
   dates: memorialDates(15, 8, d('2024-09-10')).slice(0, 3),
   yearly: false,
 };
@@ -110,7 +110,7 @@ describe('icsFile', () => {
     expect(l).toContain('DTSTART;VALUE=DATE:20260925');
 
     expect(l).toContain(
-      'DESCRIPTION:Ngày 15-08 âm lịch\\, mỗi năm một khác\\; nhớ nhé',
+      'DESCRIPTION:Ngày 15/08 âm lịch\\, mỗi năm một khác\\; nhớ nhé',
     );
 
     const escaped = lines(
