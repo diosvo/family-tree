@@ -257,8 +257,8 @@ export function reveal(people: Person[], shown: Set<string>, id: string) {
   return next;
 }
 
-/** Closest relatives, for framing: the person, spouses, parents, siblings, children. */
-export function familyAround(people: Person[], id: string): string[] {
+/** A person's own family, for framing: them, their spouses and children. */
+export function ownFamily(people: Person[], id: string): string[] {
   const byId = indexById(people);
   const p = byId.get(id);
   if (!p) return [];
@@ -266,13 +266,10 @@ export function familyAround(people: Person[], id: string): string[] {
   const ids = [
     p.id,
     ...p.spouseIds,
-    p.fatherId,
-    p.motherId,
-    ...siblingsOf(people, p).map((s) => s.id),
     ...childrenOf(people, p.id).map((c) => c.id),
   ];
 
-  return [...new Set(ids.filter((x): x is string => !!x && byId.has(x)))];
+  return [...new Set(ids.filter((x) => byId.has(x)))];
 }
 
 /** How many children of each shown person are not shown. */
@@ -286,6 +283,46 @@ export function hiddenChildren(people: Person[], shown: Set<string>) {
   });
 
   return out;
+}
+
+/** Shown parents whose children are all shown, so they can be hidden again. */
+export function collapsibleParents(people: Person[], shown: Set<string>) {
+  const kids = childrenIndex(people);
+  const out = new Set<string>();
+
+  shown.forEach((id) => {
+    if (kids.get(id)?.every((c) => shown.has(c.id))) out.add(id);
+  });
+
+  return out;
+}
+
+/**
+ * Hides a person's descendants and the spouses who came with them.
+ * - A spouse whose own parent is still shown stays.
+ */
+export function hideDescendants(
+  people: Person[],
+  shown: Set<string>,
+  id: string,
+) {
+  const byId = indexById(people);
+  const gone = descendantsOf(people, id);
+  const next = new Set([...shown].filter((x) => !gone.has(x)));
+
+  gone.forEach((d) =>
+    byId.get(d)?.spouseIds.forEach((s) => {
+      const sp = byId.get(s);
+
+      const anchored = [sp?.fatherId, sp?.motherId].some(
+        (pid) => pid && next.has(pid),
+      );
+
+      if (!anchored) next.delete(s);
+    }),
+  );
+
+  return next;
 }
 
 /** Add every child of a person (with their spouses). */

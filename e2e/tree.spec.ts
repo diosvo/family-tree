@@ -51,7 +51,9 @@ it('"Everyone" shows the whole family; "Main tree" goes back', async ({
   await expect(personNodes(app)).toHaveCount(before);
 });
 
-it('a card with hidden children can expand them', async ({ app }) => {
+it('a card with hidden children can expand and collapse them', async ({
+  app,
+}) => {
   const before = await personNodes(app).count();
 
   // Both parents' cards offer the same children; expand from Anh's
@@ -64,6 +66,37 @@ it('a card with hidden children can expand them', async ({ app }) => {
   await expect(more).toHaveCount(0);
   await expect(treeNode(app, 'p46')).toBeVisible();
   await expect(treeNode(app, 'p47')).toBeVisible();
+
+  // The same card now folds them away again, back to the main tree
+  await treeNode(app, PEOPLE.anh.id)
+    .getByRole('button', { name: 'Hide children' })
+    .click();
+
+  await expect(personNodes(app)).toHaveCount(before);
+  await expect(treeNode(app, 'p46')).toHaveCount(0);
+  await expect(more).toBeVisible();
+
+  await expect(app.getByRole('button', { name: 'Main tree' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+it('a parent in the main tree can fold and reopen their children', async ({
+  app,
+}) => {
+  const duc = treeNode(app, PEOPLE.duc.id);
+
+  await duc.getByRole('button', { name: 'Hide children' }).click();
+  await expect(treeNode(app, PEOPLE.bao.id)).toHaveCount(0);
+
+  await expect(app.getByRole('button', { name: 'Main tree' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+
+  await duc.getByRole('button', { name: 'Show 3 more children' }).click();
+  await expect(treeNode(app, PEOPLE.bao.id)).toBeVisible();
 });
 
 it('clicking a card opens the person panel and names the house', async ({

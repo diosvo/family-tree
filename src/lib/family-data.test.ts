@@ -4,18 +4,20 @@ import { person as P, marry } from '@/test/people';
 
 import {
   childrenIndex,
+  collapsibleParents,
   courtesyNameText,
   descendantsOf,
-  familyAround,
   genderVars,
   generationLevels,
   givenName,
   hiddenChildren,
+  hideDescendants,
   houseOf,
   isDeceased,
   lifespan,
   mainRootId,
   matches,
+  ownFamily,
   reveal,
   revealChildren,
   surname,
@@ -123,10 +125,39 @@ describe('revealing people in the tree', () => {
     );
   });
 
-  it('frames the close family', () => {
-    expect(ids(familyAround(people, 'son'))).toEqual(
-      ids(['son', 'sw', 'a', 'aw', 'dau', 'gs']),
+  it('offers to fold every parent whose children are all shown', () => {
+    const all = new Set(people.map((p) => p.id));
+
+    expect(ids(collapsibleParents(people, all))).toEqual(
+      ids(['a', 'aw', 'son', 'sw', 'dau', 'dh', 'dhf', 'x', 'xw']),
     );
+
+    // dk hidden: dau and dh expand instead; childless gs never folds
+    const main = houseOf(people, 'a');
+    expect(collapsibleParents(people, main).has('dau')).toBe(false);
+    expect(collapsibleParents(people, main).has('gs')).toBe(false);
+    expect(collapsibleParents(people, main).has('son')).toBe(true);
+  });
+
+  it('hides descendants and the spouses who came with them', () => {
+    const all = new Set(people.map((p) => p.id));
+
+    expect(ids(hideDescendants(people, all, 'son'))).toEqual(
+      ids([...all].filter((x) => x !== 'gs')),
+    );
+
+    // dh stays: his father dhf is still shown; sw goes with son
+    const noDhf = new Set([...all].filter((x) => x !== 'dhf'));
+
+    expect(ids(hideDescendants(people, noDhf, 'a'))).toEqual(
+      ids(['a', 'aw', 'x', 'xw', 'xs']),
+    );
+
+    expect(hideDescendants(people, all, 'a').has('dh')).toBe(true);
+  });
+
+  it('frames a person with their spouses and children', () => {
+    expect(ids(ownFamily(people, 'son'))).toEqual(ids(['son', 'sw', 'gs']));
   });
 });
 
@@ -184,7 +215,7 @@ describe('edge cases', () => {
   it('handles unknown people', () => {
     expect(houseOf(people, 'ghost').size).toBe(0);
     expect(reveal(people, new Set(['a']), 'ghost')).toEqual(new Set(['a']));
-    expect(familyAround(people, 'ghost')).toEqual([]);
+    expect(ownFamily(people, 'ghost')).toEqual([]);
     expect(generationLevels([]).size).toBe(0);
   });
 

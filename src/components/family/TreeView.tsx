@@ -8,7 +8,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from '@xyflow/react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 import {
   Tooltip,
@@ -29,8 +29,10 @@ import { DeceasedMark } from './PersonParts';
 
 import type { Person } from '@/lib/family-data';
 import type { Edge, Node, NodeProps } from '@xyflow/react';
+import type { ReactNode } from 'react';
 
-const W = 172;
+/** Wide enough for a long name on one line, e.g. "Nguyễn Thị Huỳnh Phương". */
+const W = 220;
 const H = 64;
 const GAP_SPOUSE = 16;
 const GAP_UNIT = 40;
@@ -52,21 +54,63 @@ type PData = {
   /** 1 or 2 when the person is picked for comparison, else 0. */
   mark: number;
   hiddenKids: number;
+  /** Shows the collapse button. */
+  collapsible: boolean;
   onExpand: (id: string) => void;
+  onCollapse: (id: string) => void;
 };
+
+/** Round button on a card's bottom edge that shows or hides its children. */
+function BranchButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          onClick={(e) => {
+            e.stopPropagation();
+            onClick();
+          }}
+          className="nodrag nopan absolute -bottom-2.5 left-1/2 z-10 flex h-5 min-w-6 -translate-x-1/2 cursor-pointer items-center justify-center gap-0.5 rounded-full border border-(--c) bg-card px-1.5 text-[11px] leading-none text-foreground shadow-sm transition-all hover:scale-110 hover:bg-(--c) hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95"
+        >
+          {children}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{label}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 function PersonNode({ data }: NodeProps<Node<PData>>) {
   const { t } = useT();
-  const { person: p, selected, mark, hiddenKids, onExpand } = data;
+
+  const {
+    person: p,
+    selected,
+    mark,
+    hiddenKids,
+    collapsible,
+    onExpand,
+    onCollapse,
+  } = data;
 
   // Handles sit outside the animated card so React Flow measures them
   // correctly without offsetting the edges.
   return (
-    <div className="relative" style={{ width: W }}>
+    <div className="relative" style={{ width: W, height: H }}>
       <HiddenHandle type="target" />
       <div
         data-selected={selected}
-        className="relative node-in rounded-lg border border-(--c) bg-card px-3 py-2 shadow-sm transition-colors hover:bg-(--c-soft) data-[selected=true]:bg-(--c) data-[selected=true]:text-background data-[selected=true]:hover:bg-(--c)"
+        className="relative flex h-full node-in flex-col justify-center rounded-lg border border-(--c) bg-card px-3 py-2 shadow-sm transition-colors hover:bg-(--c-soft) data-[selected=true]:bg-(--c) data-[selected=true]:text-background data-[selected=true]:hover:bg-(--c)"
         style={genderVars(p.gender)}
       >
         {mark > 0 && (
@@ -77,31 +121,30 @@ function PersonNode({ data }: NodeProps<Node<PData>>) {
         {isDeceased(p) && (
           <DeceasedMark className="absolute top-1.5 right-1.5" />
         )}
-        <div className="truncate pr-4 text-sm font-medium">{p.name}</div>
+        <div title={p.name} className="truncate pr-4 text-sm font-medium">
+          {p.name}
+        </div>
         <div className="truncate text-xs opacity-75">
           {p.courtesyName ? `${courtesyNameText(p)} · ` : ''}
           {lifespan(p)}
         </div>
-        {hiddenKids > 0 && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label={t('moreChildren', { n: hiddenKids })}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onExpand(p.id);
-                }}
-                className="nodrag nopan absolute -bottom-2.5 left-1/2 z-10 flex h-5 min-w-6 -translate-x-1/2 cursor-pointer items-center justify-center gap-0.5 rounded-full border border-(--c) bg-card px-1.5 text-[11px] leading-none text-foreground shadow-sm transition-all hover:scale-110 hover:bg-(--c) hover:text-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:scale-95"
-              >
-                <ChevronDown className="h-3 w-3" />
-                {hiddenKids}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              {t('moreChildren', { n: hiddenKids })}
-            </TooltipContent>
-          </Tooltip>
+        {hiddenKids > 0 ? (
+          <BranchButton
+            label={t('moreChildren', { n: hiddenKids })}
+            onClick={() => onExpand(p.id)}
+          >
+            <ChevronDown className="h-3 w-3" />
+            {hiddenKids}
+          </BranchButton>
+        ) : (
+          collapsible && (
+            <BranchButton
+              label={t('hideChildren')}
+              onClick={() => onCollapse(p.id)}
+            >
+              <ChevronUp className="h-3 w-3" />
+            </BranchButton>
+          )
         )}
       </div>
       <HiddenHandle type="source" />
@@ -310,8 +353,11 @@ type Props = {
   /** Ids picked for comparison, shown as badges 1 and 2. */
   marks?: [string, string];
   hiddenKids: Map<string, number>;
+  /** People whose shown children can be hidden again. */
+  collapsible: Set<string>;
   onSelect: (id: string) => void;
   onExpand: (id: string) => void;
+  onCollapse: (id: string) => void;
 };
 
 function Inner({
@@ -320,8 +366,10 @@ function Inner({
   focus,
   marks,
   hiddenKids,
+  collapsible,
   onSelect,
   onExpand,
+  onCollapse,
 }: Props) {
   const rf = useReactFlow();
   const box = useRef<HTMLDivElement>(null);
@@ -347,12 +395,23 @@ function Inner({
                 selected: n.id === selectedId,
                 mark: marks ? marks.indexOf(n.id) + 1 : 0,
                 hiddenKids: hiddenKids.get(n.id) ?? 0,
+                collapsible: collapsible.has(n.id),
                 onExpand,
+                onCollapse,
               } satisfies PData,
             }
           : n,
       ),
-    [baseNodes, byId, selectedId, marks, hiddenKids, onExpand],
+    [
+      baseNodes,
+      byId,
+      selectedId,
+      marks,
+      hiddenKids,
+      collapsible,
+      onExpand,
+      onCollapse,
+    ],
   );
 
   const edges = useMemo(
@@ -374,12 +433,18 @@ function Inner({
     [baseEdges, selectedId],
   );
 
-  // Frame the focused family or fit the tree; mobile keeps the root readable.
+  /**
+   * Frames the focused family, or fits the tree.
+   * - Phones start on the root at a readable zoom.
+   * - Phones never zoom out past that when framing a family.
+   */
   useEffect(() => {
     if (!ready) return;
 
     const t = setTimeout(() => {
       const cw = box.current?.clientWidth ?? 0;
+      const mobile = !!cw && cw < MOBILE;
+      const zoom = Math.min(1, Math.max(0.5, cw / (2 * W)));
       const framed = focus?.filter((id) => rf.getNode(id)) ?? [];
       if (framed.length) {
         rf.fitView({
@@ -387,10 +452,9 @@ function Inner({
           duration: 600,
           padding: 0.2,
           maxZoom: 1,
+          ...(mobile && { minZoom: zoom }),
         });
-      } else if (cw && cw < MOBILE) {
-        const zoom = Math.min(1, Math.max(0.5, cw / (2.4 * W)));
-
+      } else if (mobile) {
         rf.setViewport(
           { x: cw / 2 - rootCenterX * zoom, y: 24, zoom },
           { duration: 500 },
