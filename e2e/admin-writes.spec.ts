@@ -139,11 +139,11 @@ it('an admin can edit a person', async ({ app }) => {
     dialog.getByRole('combobox').filter({ hasText: FATHER.name }),
   ).toBeVisible();
 
-  await dialog.getByPlaceholder(/^Died, solar/).fill('1/2/2020');
+  await dialog.getByPlaceholder(/^Died, lunar/).fill('1/2/2020');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toBeHidden();
 
-  await expect(panel(app)).toContainText('Male · 1999–2020');
+  await expect(panel(app)).toContainText('Male · 1999 – 01/02/2020 (lunar)');
 });
 
 it('a suggestion reaches the admin inbox and can be accepted', async ({

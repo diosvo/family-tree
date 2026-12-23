@@ -6,7 +6,12 @@ import { SelectField } from '@/components/ui/select-field';
 import { birthYear, descendantsOf, genderVars } from '@/lib/family-data';
 import { useFamily } from '@/lib/family-store';
 import { useT } from '@/lib/i18n';
-import { normalizeDate, typedDate } from '@/lib/lunar';
+import {
+  normalizeDate,
+  normalizeLunarDate,
+  typedDate,
+  typedLunarDate,
+} from '@/lib/lunar';
 import { btnPrimary, input } from '@/lib/utils';
 
 import type { Gender, Person } from '@/lib/family-data';
@@ -31,7 +36,7 @@ export function PersonForm({
     courtesyName: person?.courtesyName ?? '',
     gender: person?.gender ?? 'male',
     birthDate: typedDate(person?.birthDate),
-    deathDate: typedDate(person?.deathDate),
+    deathDate: typedLunarDate(person?.deathDate),
     fatherId: person?.fatherId ?? '',
     motherId: person?.motherId ?? '',
     spouseIds: person?.spouseIds ?? [],
@@ -90,7 +95,7 @@ export function PersonForm({
           courtesyName: f.courtesyName.trim() || undefined,
           gender: f.gender,
           birthDate: normalizeDate(f.birthDate),
-          deathDate: normalizeDate(f.deathDate),
+          deathDate: normalizeLunarDate(f.deathDate),
           fatherId: f.fatherId || undefined,
           motherId: f.motherId || undefined,
           spouseIds: f.spouseIds,

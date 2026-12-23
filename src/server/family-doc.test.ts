@@ -220,6 +220,13 @@ describe('suggestions', () => {
     expect(d.suggestions).toEqual({});
   });
 
+  it('accepting a date of death reads it as lunar', () => {
+    const d = doc();
+    addSuggestionTo(d, suggestion('s1', 'deathDate', '22/12/2013'));
+    resolveSuggestionIn(d, 's1', true);
+    expect(byId(d, 'kid')?.deathDate).toBe('2014-01-22');
+  });
+
   it('dismissing, or an unreadable date, leaves the person as is', () => {
     const d = doc();
     addSuggestionTo(d, suggestion('s1'));

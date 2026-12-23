@@ -102,9 +102,7 @@ it('clicking a row opens the person on the tree', async ({ app }) => {
     PEOPLE.an.name,
   );
 
-  await expect(panel(app)).toContainText(
-    /Memorial \d{1,2} [A-Z][a-z]{2} \(lunar\)/,
-  );
+  await expect(panel(app)).toContainText('1900 – 12/10/1970 (lunar)');
 });
 
 it('the row menu offers the next memorial and ten years of reminders', async ({

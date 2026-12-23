@@ -39,7 +39,7 @@ it('each field starts from what the person has now', async ({ app }) => {
   await pickOption(field, /^Date of birth/);
   await expect(valueBox(app)).toHaveValue('12/03/1900');
   await pickOption(field, /^Date of death/);
-  await expect(valueBox(app)).toHaveValue('10/11/1970');
+  await expect(valueBox(app)).toHaveValue('12/10/1970');
   await pickOption(field, /^Name$/);
   await expect(valueBox(app)).toHaveValue(PEOPLE.an.name);
   await pickOption(field, 'Other note');

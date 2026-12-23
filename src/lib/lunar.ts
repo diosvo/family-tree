@@ -265,6 +265,58 @@ export function typedDate(date: string | undefined) {
 }
 
 /**
+ * A stored solar date as its lunar date, the way it is typed; a bare year stays.
+ * @example "2014-01-22" → "22/12/2013"
+ */
+export function typedLunarDate(date: string | undefined) {
+  if (!date) return '';
+  const full = parseDate(date);
+  if (!full) return date;
+  const { day, month, year } = solarToLunar(full);
+
+  return dateLabel(day, month, year);
+}
+
+/**
+ * A typed lunar date ("DD/MM/YYYY" or "DD-MM-YYYY") in stored solar form.
+ * - A bare year stays "YYYY".
+ * - Undefined when malformed or not a real lunar day (e.g. 30 in a 29-day month).
+ * @example "22/12/2013" → "2014-01-22"
+ */
+export function normalizeLunarDate(s: string): string | undefined {
+  const t = s.trim();
+  if (/^\d{4}$/.test(t)) return t;
+  const m = /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/.exec(t);
+  if (!m) return undefined;
+  const [d, mo, y] = [m[1], m[2], m[3]].map(Number) as [number, number, number];
+  if (mo < 1 || mo > 12 || d < 1 || d > 30) return undefined;
+  const solar = lunarToSolar(d, mo, y);
+  const back = solarToLunar(solar);
+
+  return back.day === d && back.month === mo && back.year === y
+    ? toISODate(solar)
+    : undefined;
+}
+
+const LUNAR_MARK: Record<Lang, string> = { vi: 'ÂL', en: '(lunar)' };
+
+/**
+ * Birth (solar) and death (lunar) dates as typed, full dates when known.
+ * @example "07/11/1981", "03/01/1972 – 20/08/2024 ÂL", "? – 1977"
+ */
+export function lifeDates(
+  p: { birthDate?: string; deathDate?: string },
+  lang: Lang,
+) {
+  const born = typedDate(p.birthDate) || '?';
+  if (!p.deathDate) return born;
+  const died = typedLunarDate(p.deathDate);
+  const mark = parseDate(p.deathDate) ? ` ${LUNAR_MARK[lang]}` : '';
+
+  return `${born} – ${died}${mark}`;
+}
+
+/**
  * A typed date in stored form: a full date becomes "YYYY-MM-DD", a bare year
  * stays "YYYY"; anything else is undefined.
  */

@@ -1,5 +1,5 @@
 import { descendantsOf, indexById } from '@/lib/family-data';
-import { normalizeDate } from '@/lib/lunar';
+import { normalizeDate, normalizeLunarDate } from '@/lib/lunar';
 
 import { reject } from './http-error';
 
@@ -229,11 +229,14 @@ export function resolveSuggestionIn(
 
   const field = s.field;
 
-  // Dates are stored normalised; an unparsable date leaves the person as is.
+  // Dates are stored normalised (death dates are typed lunar); an unparsable
+  // date leaves the person as is.
   const value =
-    field === 'birthDate' || field === 'deathDate'
+    field === 'birthDate'
       ? normalizeDate(s.value)
-      : s.value;
+      : field === 'deathDate'
+        ? normalizeLunarDate(s.value)
+        : s.value;
 
   if (value === undefined) return;
 

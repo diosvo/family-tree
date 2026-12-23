@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  lifeDates,
   lunarDateLabel,
   lunarLabel,
   lunarToSolar,
@@ -8,11 +9,13 @@ import {
   nextBirthday,
   nextMemorial,
   normalizeDate,
+  normalizeLunarDate,
   parseDate,
   solarLabel,
   solarToLunar,
   toISODate,
   typedDate,
+  typedLunarDate,
 } from './lunar';
 
 const d = (iso: string) => parseDate(iso)!;
@@ -184,5 +187,42 @@ describe('typedDate', () => {
     expect(typedDate('1925-10-02')).toBe('02/10/1925');
     expect(typedDate('1925')).toBe('1925');
     expect(typedDate(undefined)).toBe('');
+  });
+
+  it('shows birth (solar) and death (lunar) dates in full when known', () => {
+    expect(lifeDates({ birthDate: '1981-11-07' }, 'vi')).toBe('07/11/1981');
+
+    expect(
+      lifeDates({ birthDate: '1972-01-03', deathDate: '2024-09-22' }, 'vi'),
+    ).toBe('03/01/1972 – 20/08/2024 ÂL');
+
+    expect(
+      lifeDates({ birthDate: '1952', deathDate: '2014-01-22' }, 'en'),
+    ).toBe('1952 – 22/12/2013 (lunar)');
+
+    expect(lifeDates({ deathDate: '1977' }, 'vi')).toBe('? – 1977');
+  });
+});
+
+describe('lunar dates of death', () => {
+  it('shows a stored solar date as its lunar date', () => {
+    expect(typedLunarDate('2014-01-22')).toBe('22/12/2013');
+    expect(typedLunarDate('1977')).toBe('1977');
+    expect(typedLunarDate(undefined)).toBe('');
+  });
+
+  it('stores a typed lunar date as its solar date', () => {
+    expect(normalizeLunarDate('22/12/2013')).toBe('2014-01-22');
+    expect(normalizeLunarDate(' 1-1-1977 ')).toBe('1977-02-18');
+    expect(normalizeLunarDate('1977')).toBe('1977');
+  });
+
+  it('rejects text, impossible days and months', () => {
+    expect(normalizeLunarDate('soon')).toBeUndefined();
+    expect(normalizeLunarDate('01/13/2000')).toBeUndefined();
+    expect(normalizeLunarDate('31/01/2000')).toBeUndefined();
+    expect(normalizeLunarDate('00/01/2000')).toBeUndefined();
+    // Lunar month 1 of 2024 has 29 days
+    expect(normalizeLunarDate('30/01/2024')).toBeUndefined();
   });
 });

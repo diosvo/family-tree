@@ -14,12 +14,11 @@ import {
   childrenOf,
   genderVars,
   isDeceased,
-  lifespan,
   siblingsOf,
 } from '@/lib/family-data';
 import { useFamily } from '@/lib/family-store';
 import { useT } from '@/lib/i18n';
-import { lunarLabel, memorialOf, typedDate } from '@/lib/lunar';
+import { lifeDates, typedDate, typedLunarDate } from '@/lib/lunar';
 import { btn, btnPrimary, cn, input } from '@/lib/utils';
 
 import { PersonForm } from './PersonForm';
@@ -45,8 +44,9 @@ function currentValue(p: Person, field: Suggestion['field']) {
     case 'courtesyName':
       return p.courtesyName ?? '';
     case 'birthDate':
+      return typedDate(p.birthDate);
     case 'deathDate':
-      return typedDate(p[field]);
+      return typedLunarDate(p.deathDate);
     case 'other':
       return '';
   }
@@ -140,7 +140,6 @@ export function PersonPanel({
   ] as const;
 
   const Toggle = expanded ? ChevronDown : ChevronUp;
-  const memorial = memorialOf(person.deathDate);
 
   return (
     <div className="space-y-3 p-4 md:space-y-4">
@@ -156,10 +155,7 @@ export function PersonPanel({
             )}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {t(person.gender)} · {lifespan(person)}
-            {memorial
-              ? ` · ${t('memorialShort', { d: lunarLabel(memorial.day, memorial.month, lang) })}`
-              : ''}
+            {t(person.gender)} · {lifeDates(person, lang)}
           </p>
         </div>
         <div className="flex shrink-0 gap-1">
