@@ -18,12 +18,17 @@ import type { Page } from '@playwright/test';
  * admin-writes.spec.ts.
  */
 
-const form = (app: Page) => panel(app).locator('form');
+const form = (app: Page) => app.getByRole('dialog').locator('form');
+
+const openForm = (app: Page) =>
+  panel(app).getByRole('button', { name: 'Suggest', exact: true }).click();
+
 const valueBox = (app: Page) => form(app).getByPlaceholder('New info');
 
 test.beforeEach(async ({ app }) => {
   await treeNode(app, PEOPLE.an.id).click();
   await expect(panel(app)).toBeVisible();
+  await openForm(app);
 });
 
 it('each field starts from what the person has now', async ({ app }) => {
@@ -47,7 +52,9 @@ it('each field starts from what the person has now', async ({ app }) => {
 
   // Opening someone else shows their value for the same field
   await pickOption(field, /^Name$/);
+  await app.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   await treeNode(app, PEOPLE.binh.id).click();
+  await openForm(app);
   await expect(valueBox(app)).toHaveValue(PEOPLE.binh.name);
 });
 

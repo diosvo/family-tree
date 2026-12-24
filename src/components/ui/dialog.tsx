@@ -1,7 +1,9 @@
 'use client';
 
+import { X } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 
+import { useT } from '#/lib/i18n';
 import { cn } from '#/lib/utils';
 
 import type * as React from 'react';
@@ -21,6 +23,8 @@ export function Dialog({
   children,
   className,
 }: Props) {
+  const { t } = useT();
+
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -37,9 +41,17 @@ export function Dialog({
             className,
           )}
         >
-          <DialogPrimitive.Title className="mb-3 font-medium">
-            {title}
-          </DialogPrimitive.Title>
+          <div className="mb-3 flex items-start justify-between gap-2">
+            <DialogPrimitive.Title className="font-medium">
+              {title}
+            </DialogPrimitive.Title>
+            <DialogPrimitive.Close
+              aria-label={t('close')}
+              className="shrink-0 rounded-md border p-1 hover:bg-accent"
+            >
+              <X className="h-4 w-4" />
+            </DialogPrimitive.Close>
+          </div>
           {children}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

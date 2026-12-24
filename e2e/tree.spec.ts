@@ -134,6 +134,18 @@ it('the panel lists relatives and navigates between them', async ({ app }) => {
   await expect(p.getByText('Siblings', { exact: true })).toBeVisible();
   await expect(p.getByText('Children', { exact: true })).toBeVisible();
 
+  // Siblings start as a count; "Show all" lists them
+  const sibling = p.getByRole('button', {
+    name: 'Nguyễn Thị Hoa',
+    exact: true,
+  });
+
+  await expect(sibling).toHaveCount(0);
+  await p.getByRole('button', { name: 'Show all' }).click();
+  await expect(sibling).toBeVisible();
+  await p.getByRole('button', { name: 'Show less' }).click();
+  await expect(sibling).toHaveCount(0);
+
   await p.getByRole('button', { name: PEOPLE.an.name, exact: true }).click();
   await expect(heading).toContainText(PEOPLE.an.name);
 

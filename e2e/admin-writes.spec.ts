@@ -60,16 +60,20 @@ const suggestionRow = (app: Page, text: string | RegExp) =>
     .filter({ hasText: NAME })
     .locator('div')
     .filter({ hasText: text })
-    .filter({ has: app.getByRole('button', { name: 'Accept' }) })
+    .filter({ has: app.getByRole('button', { name: /^(Accept|Updating…)$/ }) })
     .last();
 
-/** Send a suggestion from the open panel. */
+/** Sends a suggestion from the open panel's dialog, then closes it. */
 async function suggest(
   app: Page,
   field: string | RegExp | null,
   value: string,
 ) {
-  const form = panel(app).locator('form');
+  await panel(app)
+    .getByRole('button', { name: 'Suggest', exact: true })
+    .click();
+
+  const form = app.getByRole('dialog').locator('form');
   if (field) await pickOption(form.getByRole('combobox'), field);
   await form.getByPlaceholder('New info').fill(value);
   await form.getByPlaceholder('Your name (optional)').fill('Playwright');
@@ -78,6 +82,9 @@ async function suggest(
   await expect(
     form.getByRole('button', { name: 'Sent — thank you!' }),
   ).toBeVisible();
+
+  await app.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect(app.getByRole('dialog')).toBeHidden();
 }
 
 it('an admin can add a person with a father', async ({ app }) => {
@@ -245,10 +252,11 @@ it('Accept and Dismiss are disabled while resolving; the Library updates', async
   const dismiss = row.getByRole('button', { name: 'Dismiss' });
 
   await accept.click();
-  await expect(accept).toBeDisabled();
+  const updating = row.getByRole('button', { name: 'Updating…' });
+  await expect(updating).toBeDisabled();
   await expect(dismiss).toBeDisabled();
   // Forced clicks on a disabled button do nothing
-  await accept.click({ force: true });
+  await updating.click({ force: true });
   await dismiss.click({ force: true });
 
   held.open();

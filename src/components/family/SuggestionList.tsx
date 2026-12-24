@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Download, Inbox } from 'lucide-react';
+import { Download, Inbox, LoaderCircle } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { useFamily } from '@/lib/family-store';
@@ -20,13 +20,17 @@ export function SuggestionList({
     useFamily();
 
   const { t } = useT();
-  /** Suggestions with an accept/dismiss request in flight. */
-  const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
+
+  /** Suggestions with a request in flight, to whether it accepts them. */
+  const [pending, setPending] = useState<ReadonlyMap<string, boolean>>(
+    new Map(),
+  );
+
   const groups = new Map<string, Suggestion[]>();
 
   const resolve = async (id: string, accept: boolean) => {
     if (pending.has(id)) return;
-    setPending((p) => new Set(p).add(id));
+    setPending((p) => new Map(p).set(id, accept));
 
     try {
       await resolveSuggestion(id, accept);
@@ -34,7 +38,7 @@ export function SuggestionList({
       reportError(error);
     } finally {
       setPending((p) => {
-        const next = new Set(p);
+        const next = new Map(p);
         next.delete(id);
 
         return next;
@@ -106,9 +110,19 @@ export function SuggestionList({
               <button
                 onClick={() => void resolve(s.id, true)}
                 disabled={pending.has(s.id)}
-                className={btnPrimary}
+                className={`${btnPrimary} flex items-center gap-1`}
               >
-                {t('accept')}
+                {pending.get(s.id) ? (
+                  <>
+                    <LoaderCircle
+                      className="h-3.5 w-3.5 animate-spin"
+                      aria-hidden
+                    />
+                    {t('updating')}
+                  </>
+                ) : (
+                  t('accept')
+                )}
               </button>
               <button
                 onClick={() => void resolve(s.id, false)}

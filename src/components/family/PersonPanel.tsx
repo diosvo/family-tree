@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   ChevronDown,
   ChevronUp,
+  Lightbulb,
   Pencil,
   X,
 } from 'lucide-react';
@@ -52,28 +53,57 @@ function currentValue(p: Person, field: Suggestion['field']) {
   }
 }
 
+/**
+ * Relatives as buttons that open their panel.
+ * - `folded` starts with the count and a "Show all" button instead.
+ */
 function RelList({
   label,
   people,
   onSelect,
-}: { label: string; people: Person[] } & Pick<Props, 'onSelect'>) {
+  folded = false,
+}: { label: string; people: Person[]; folded?: boolean } & Pick<
+  Props,
+  'onSelect'
+>) {
+  const { t } = useT();
+  const [open, setOpen] = useState(!folded);
   if (!people.length) return null;
 
   return (
     <div>
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 flex flex-wrap gap-1.5">
-        {people.map((p) => (
-          <button
-            key={p.id}
-            onClick={() => onSelect(p.id)}
-            style={genderVars(p.gender)}
-            className="rounded-full border border-(--c) bg-card px-2.5 py-1 text-xs transition-colors hover:bg-(--c-soft)"
-          >
-            {p.name}
-          </button>
-        ))}
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span>{label}</span>
+        {folded && (
+          <>
+            <span className="rounded-full bg-muted px-1.5 tabular-nums">
+              {people.length}
+            </span>
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={() => setOpen((v) => !v)}
+              className="text-foreground underline-offset-2 hover:underline"
+            >
+              {open ? t('showLess') : t('showAll')}
+            </button>
+          </>
+        )}
       </div>
+      {open && (
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          {people.map((p) => (
+            <button
+              key={p.id}
+              onClick={() => onSelect(p.id)}
+              style={genderVars(p.gender)}
+              className="rounded-full border border-(--c) bg-card px-2.5 py-1 text-xs transition-colors hover:bg-(--c-soft)"
+            >
+              {p.name}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -108,6 +138,7 @@ export function PersonPanel({
   /** Hidden from people; a bot that fills it is ignored by the server. */
   const [website, setWebsite] = useState('');
   const [editing, setEditing] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
 
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>(
     'idle',
@@ -194,6 +225,16 @@ export function PersonPanel({
         >
           <ArrowLeftRight className="h-3 w-3" /> {t('kinshipWith')}
         </button>
+        <button
+          onClick={() => setSuggesting(true)}
+          className={cn(
+            btn,
+            'flex items-center gap-1 border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950',
+          )}
+        >
+          <Lightbulb className="h-3 w-3 text-amber-500" aria-hidden />
+          {t('suggestShort')}
+        </button>
       </div>
 
       <div className={cn('space-y-4', !expanded && 'hidden md:block')}>
@@ -209,9 +250,11 @@ export function PersonPanel({
             onSelect={onSelect}
           />
           <RelList
+            key={person.id}
             label={t('siblings')}
             people={siblingsOf(people, person)}
             onSelect={onSelect}
+            folded
           />
           <RelList
             label={t('children')}
@@ -219,90 +262,6 @@ export function PersonPanel({
             onSelect={onSelect}
           />
         </div>
-
-        <form
-          className="space-y-2 rounded-lg border p-3"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (!value.trim() || unchanged || status === 'sending') return;
-            setStatus('sending');
-
-            try {
-              await addSuggestion({
-                personId: person.id,
-                field,
-                value: value.trim(),
-                author: author.trim() || 'Anonymous',
-                website,
-              });
-
-              // The person keeps their value until the admin accepts.
-              setValue(current);
-              setStatus('sent');
-            } catch {
-              // Keep the text so the visitor can retry.
-              setStatus('failed');
-            }
-          }}
-        >
-          <div className="text-sm">{t('suggest')}</div>
-          <div className="flex gap-2">
-            <SelectField
-              className="w-40 shrink-0"
-              value={field}
-              onChange={(v) => {
-                const next = v as Suggestion['field'];
-                setField(next);
-                setValue(currentValue(person, next));
-                setStatus('idle');
-              }}
-              options={FIELDS.map((f) => ({
-                value: f,
-                label: t(`field_${f}` as Key),
-              }))}
-            />
-            <input
-              value={value}
-              onChange={(e) => {
-                setValue(e.target.value);
-                setStatus('idle');
-              }}
-              placeholder={t('newInfo')}
-              className={`${input} min-w-0 flex-1`}
-            />
-          </div>
-          <input
-            value={author}
-            onChange={(e) => setAuthor(e.target.value)}
-            placeholder={t('yourName')}
-            className={input}
-          />
-          <input
-            name="website"
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden
-            className="hidden"
-          />
-          {status === 'failed' && (
-            <p role="alert" className="text-sm text-destructive">
-              {t('sendFailed')}
-            </p>
-          )}
-          <button
-            // Nothing to send until the current value is changed.
-            disabled={status === 'sending' || (unchanged && status !== 'sent')}
-            className={`${btn} w-full py-2 text-sm`}
-          >
-            {status === 'sending'
-              ? t('sending')
-              : status === 'sent'
-                ? t('sent')
-                : t('send')}
-          </button>
-        </form>
 
         {isAdmin && (
           <div className="flex gap-2">
@@ -330,6 +289,96 @@ export function PersonPanel({
           title={`${t('editPerson')}: ${person.name}`}
         >
           <PersonForm person={person} onDone={() => setEditing(false)} />
+        </Dialog>
+        <Dialog
+          open={suggesting}
+          onOpenChange={setSuggesting}
+          title={`${t('suggest')}: ${person.name}`}
+        >
+          <form
+            className="space-y-2"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!value.trim() || unchanged || status === 'sending') return;
+              setStatus('sending');
+
+              try {
+                await addSuggestion({
+                  personId: person.id,
+                  field,
+                  value: value.trim(),
+                  author: author.trim() || 'Anonymous',
+                  website,
+                });
+
+                // The person keeps their value until the admin accepts.
+                setValue(current);
+                setStatus('sent');
+              } catch {
+                // Keep the text so the visitor can retry.
+                setStatus('failed');
+              }
+            }}
+          >
+            <div className="flex gap-2">
+              <SelectField
+                className="w-40 shrink-0"
+                value={field}
+                onChange={(v) => {
+                  const next = v as Suggestion['field'];
+                  setField(next);
+                  setValue(currentValue(person, next));
+                  setStatus('idle');
+                }}
+                options={FIELDS.map((f) => ({
+                  value: f,
+                  label: t(`field_${f}` as Key),
+                }))}
+              />
+              <input
+                value={value}
+                onChange={(e) => {
+                  setValue(e.target.value);
+                  setStatus('idle');
+                }}
+                placeholder={t('newInfo')}
+                className={`${input} min-w-0 flex-1`}
+              />
+            </div>
+            <input
+              value={author}
+              onChange={(e) => setAuthor(e.target.value)}
+              placeholder={t('yourName')}
+              className={input}
+            />
+            <input
+              name="website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden
+              className="hidden"
+            />
+            {status === 'failed' && (
+              <p role="alert" className="text-sm text-destructive">
+                {t('sendFailed')}
+              </p>
+            )}
+            <button
+              // Nothing to send until the current value is changed.
+              disabled={
+                status === 'sending' || (unchanged && status !== 'sent')
+              }
+              className={`${btn} w-full py-2 text-sm`}
+            >
+              {status === 'sending'
+                ? t('sending')
+                : status === 'sent'
+                  ? t('sent')
+                  : t('send')}
+            </button>
+          </form>
         </Dialog>
       </div>
     </div>
