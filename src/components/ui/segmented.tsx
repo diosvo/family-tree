@@ -7,7 +7,7 @@ type Props<T extends string> = {
   className?: string;
 };
 
-/** Row of mutually exclusive buttons; the active one is tinted. */
+/** Row of mutually exclusive buttons; the active one is filled. */
 export function Segmented<T extends string>({
   value,
   onChange,
@@ -29,8 +29,10 @@ export function Segmented<T extends string>({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'px-2.5 py-1.5 transition-colors hover:bg-accent',
-            o.value === value ? 'bg-accent' : 'text-muted-foreground',
+            'px-2.5 py-1.5 transition-colors',
+            o.value === value
+              ? 'bg-primary font-medium text-primary-foreground'
+              : 'text-muted-foreground hover:bg-accent hover:text-foreground',
           )}
         >
           {o.label}

@@ -16,7 +16,7 @@ const QUERY = '(prefers-color-scheme: dark)';
  * Inline <head> script: applies `.dark` before first paint so a saved dark
  * preference does not flash light. Keep in sync with `applyTheme` below.
  */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(KEY)});var d=t==='dark'||(t!=='light'&&matchMedia(${JSON.stringify(QUERY)}).matches);document.documentElement.classList.toggle('dark',d)}catch(e){}})()`;
+export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(KEY)});var d=t==='dark'||(t==='system'&&matchMedia(${JSON.stringify(QUERY)}).matches);document.documentElement.classList.toggle('dark',d)}catch(e){}})()`;
 
 const themeCodec = oneOf(THEMES);
 
@@ -36,9 +36,8 @@ const ThemeCtx = createContext<Ctx | null>(null);
 
 /** Light / dark / system preference, persisted in localStorage and mirrored to the `.dark` class. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  // 'system' on the server and while hydrating, so markup matches; the head
-  // script has already painted the saved choice.
-  const [theme, setTheme] = useStoredState<Theme>(KEY, 'system', themeCodec);
+  // Light by default; the head script has already painted a saved choice.
+  const [theme, setTheme] = useStoredState<Theme>(KEY, 'light', themeCodec);
   const hydrated = useHydrated();
 
   useEffect(() => {

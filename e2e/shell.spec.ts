@@ -86,14 +86,12 @@ test.describe('language', () => {
 test.describe('theme', () => {
   test.use({ colorScheme: 'light' });
 
-  it('cycles light → dark → system and is remembered', async ({ app }) => {
+  it('starts light, cycles light → dark → system and is remembered', async ({
+    app,
+  }) => {
     const html = app.locator('html');
     const toggle = app.getByRole('button', { name: /^Theme:/ });
 
-    await expect(toggle).toHaveAccessibleName('Theme: System');
-    await expect(html).not.toHaveClass(/dark/);
-
-    await toggle.click();
     await expect(toggle).toHaveAccessibleName('Theme: Light');
     await expect(html).not.toHaveClass(/dark/);
 
@@ -109,11 +107,21 @@ test.describe('theme', () => {
     await toggle.click();
     await expect(toggle).toHaveAccessibleName('Theme: System');
     await expect(html).not.toHaveClass(/dark/);
+
+    await toggle.click();
+    await expect(toggle).toHaveAccessibleName('Theme: Light');
   });
 
-  it('"System" follows the operating system preference', async ({ app }) => {
-    await expect(app.locator('html')).not.toHaveClass(/dark/);
+  it('light ignores a dark OS; "System" follows it', async ({ app }) => {
+    const html = app.locator('html');
+    const toggle = app.getByRole('button', { name: /^Theme:/ });
+
     await app.emulateMedia({ colorScheme: 'dark' });
-    await expect(app.locator('html')).toHaveClass(/dark/);
+    await expect(html).not.toHaveClass(/dark/);
+
+    await toggle.click(); // dark
+    await toggle.click(); // system
+    await expect(toggle).toHaveAccessibleName('Theme: System');
+    await expect(html).toHaveClass(/dark/);
   });
 });
