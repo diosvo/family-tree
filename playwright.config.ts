@@ -63,7 +63,13 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      testIgnore: 'admin-writes.spec.ts',
+      testIgnore: ['admin-writes.spec.ts', 'mobile.spec.ts'],
+    },
+    {
+      // Phone layout checks; the other specs assume a desktop viewport.
+      name: 'mobile',
+      use: { ...devices['Pixel 7'] },
+      testMatch: 'mobile.spec.ts',
     },
     {
       // The test person they add would change what the read-only tests count
