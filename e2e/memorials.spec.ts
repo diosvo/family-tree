@@ -44,8 +44,8 @@ it('shows the heading, today in the lunar calendar and the columns', async ({
   await expect(app.locator('thead').getByRole('columnheader')).toHaveText([
     'Name',
     'Lunar',
-    'Solar',
     'Died in',
+    'Solar',
     'Days left',
     'Actions',
   ]);
@@ -63,12 +63,12 @@ it('lists people with a full date of death, soonest first', async ({ app }) => {
   expect(days).toEqual([...days].sort((a, b) => a - b));
   expect(days.at(-1)).toBeLessThan(366);
 
-  // An died on 10 Nov 1970; his row shows the lunar and solar dates
+  // An died on 10 Nov 1970; his row shows the lunar date, the year and the next solar date
   const an = rows(app).filter({ hasText: PEOPLE.an.name });
   await expect(an).toHaveCount(1);
   await expect(an.locator('td').nth(1)).toHaveText(/^\d{1,2} [A-Z][a-z]{2}$/);
-  await expect(an.locator('td').nth(2)).toHaveText(/^\d{1,2} [A-Z][a-z]{2}$/);
-  await expect(an.locator('td').nth(3)).toHaveText('1970');
+  await expect(an.locator('td').nth(2)).toHaveText('1970');
+  await expect(an.locator('td').nth(3)).toHaveText(/^\d{2}\/\d{2}\/\d{4}$/);
 
   // Only a year of death is known for nobody here; a living person never shows
   await expect(rows(app).filter({ hasText: PEOPLE.bao.name })).toHaveCount(0);

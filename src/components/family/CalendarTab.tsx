@@ -59,8 +59,8 @@ const VIEWS: Record<CalendarView, View> = {
     highlight: SOON,
     columns: [
       { label: 'lunar' },
-      { label: 'solar' },
       { label: 'diedIn', className: 'hidden sm:table-cell' },
+      { label: 'solar' },
     ],
     rows: (people, now, t, lang) =>
       people.flatMap((p) => {
@@ -73,10 +73,10 @@ const VIEWS: Record<CalendarView, View> = {
         const cells = (
           <>
             <td className={nowrap}>{lunar}</td>
-            <td className={nowrap}>{solarLabel(date, lang)}</td>
             <td className={`${td} hidden text-muted-foreground sm:table-cell`}>
               {deathYear(p) ?? ''}
             </td>
+            <td className={nowrap}>{solarDateLabel(date)}</td>
           </>
         );
 
