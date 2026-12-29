@@ -20,6 +20,7 @@ import { SuggestionList } from '@/components/family/SuggestionList';
 import TreeView from '@/components/family/TreeView';
 import { useTreeState } from '@/components/family/use-tree-state';
 import { Footer } from '@/components/Footer';
+import { TodayBanner } from '@/components/TodayBanner';
 import { Dialog } from '@/components/ui/dialog';
 import { Segmented } from '@/components/ui/segmented';
 import { CALENDAR_VIEWS } from '@/lib/calendar-event';
@@ -360,6 +361,10 @@ function App() {
         current={calendarView ? CALENDAR_VIEWS[0] : tab}
         onTab={setTab}
       />
+
+      {!empty && tab !== 'suggestions' && (
+        <TodayBanner people={people} now={now} onSelect={select} />
+      )}
 
       <main className="relative flex min-h-0 flex-1 flex-col md:flex-row">
         {tab === 'suggestions' ? (
