@@ -28,14 +28,8 @@ test.beforeEach(async ({ app }) => {
   await openTab(app, 'Calendar');
 });
 
-it('shows the heading, today in the lunar calendar and the columns', async ({
-  app,
-}) => {
+it('shows today in the lunar calendar and the columns', async ({ app }) => {
   await expect(app.locator('.react-flow')).toBeHidden();
-
-  await expect(
-    app.getByText('Upcoming death anniversaries (ngày giỗ)'),
-  ).toBeVisible();
 
   await expect(
     app.getByText(/^Today is \d{1,2} [A-Z][a-z]{2} in the lunar calendar$/),
@@ -43,9 +37,8 @@ it('shows the heading, today in the lunar calendar and the columns', async ({
 
   await expect(app.locator('thead').getByRole('columnheader')).toHaveText([
     'Name',
-    'Lunar',
-    'Died in',
-    'Solar',
+    'Date of death (lunar)',
+    'Next anniversary',
     'Days left',
     'Actions',
   ]);
@@ -63,12 +56,11 @@ it('lists people with a full date of death, soonest first', async ({ app }) => {
   expect(days).toEqual([...days].sort((a, b) => a - b));
   expect(days.at(-1)).toBeLessThan(366);
 
-  // An died on 10 Nov 1970; his row shows the lunar date, the year and the next solar date
+  // An died on 10 Nov 1970 (12/10/1970 lunar); his row also shows the next solar date
   const an = rows(app).filter({ hasText: PEOPLE.an.name });
   await expect(an).toHaveCount(1);
-  await expect(an.locator('td').nth(1)).toHaveText(/^\d{1,2} [A-Z][a-z]{2}$/);
-  await expect(an.locator('td').nth(2)).toHaveText('1970');
-  await expect(an.locator('td').nth(3)).toHaveText(/^\d{2}\/\d{2}\/\d{4}$/);
+  await expect(an.locator('td').nth(1)).toHaveText('12/10/1970');
+  await expect(an.locator('td').nth(2)).toHaveText(/^\d{2}\/\d{2}\/\d{4}$/);
 
   // Only a year of death is known for nobody here; a living person never shows
   await expect(rows(app).filter({ hasText: PEOPLE.bao.name })).toHaveCount(0);
@@ -127,16 +119,23 @@ it('the row menu offers the next memorial and ten years of reminders', async ({
   await expect(app.locator('.react-flow')).toBeHidden();
 });
 
-it('Vietnamese shows lunar dates as day/month', async ({ app }) => {
+it('Vietnamese shows the columns and dates with slashes', async ({ app }) => {
   await langButton(app, 'vi').click();
-  await expect(app.getByText('Ngày giỗ sắp tới')).toBeVisible();
+
+  await expect(app.locator('thead').getByRole('columnheader')).toHaveText([
+    'Họ tên',
+    'Ngày mất (Âm lịch)',
+    'Ngày giỗ sắp tới',
+    'Còn lại',
+    'Thao tác',
+  ]);
 
   await expect(
     app.getByText(/^Hôm nay là \d{2}\/\d{2} âm lịch$/),
   ).toBeVisible();
 
   await expect(rows(app).first().locator('td').nth(1)).toHaveText(
-    /^\d{2}\/\d{2}$/,
+    /^\d{2}\/\d{2}\/\d{4}$/,
   );
 });
 

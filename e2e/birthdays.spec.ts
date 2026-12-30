@@ -86,7 +86,7 @@ it('the switch goes back to the memorials and keeps it in the URL', async ({
   await expect(page).toHaveURL(/tab=memorials/);
 
   await expect(
-    page.getByText('Upcoming death anniversaries (ngày giỗ)'),
+    page.getByRole('columnheader', { name: 'Next anniversary' }),
   ).toBeVisible();
 
   await page.getByRole('button', { name: 'Birthdays' }).click();

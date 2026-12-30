@@ -3,11 +3,11 @@ import { CalendarOff } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Segmented } from '@/components/ui/segmented';
 import { CALENDAR_VIEWS, memorialDates } from '@/lib/calendar-event';
-import { deathYear, isDeceased } from '@/lib/family-data';
+import { isDeceased } from '@/lib/family-data';
 import { useT } from '@/lib/i18n';
 import {
+  lunarDateLabel,
   lunarLabel,
-  memorialOf,
   nextBirthday,
   nextMemorial,
   parseDate,
@@ -40,7 +40,8 @@ type Row = {
 };
 
 type View = {
-  heading: Key;
+  /** Line above the table; none when the columns say it all. */
+  heading?: Key;
   empty: Key;
   emptyHint: Key;
   /** Rows this many days away or closer are highlighted. */
@@ -53,29 +54,22 @@ const nowrap = `${td} whitespace-nowrap`;
 
 const VIEWS: Record<CalendarView, View> = {
   memorials: {
-    heading: 'upcoming',
     empty: 'noMemorials',
     emptyHint: 'noMemorialsHint',
     highlight: SOON,
-    columns: [
-      { label: 'lunar' },
-      { label: 'diedIn', className: 'hidden sm:table-cell' },
-      { label: 'solar' },
-    ],
+    columns: [{ label: 'diedLunar' }, { label: 'nextMemorial' }],
     rows: (people, now, t, lang) =>
       people.flatMap((p) => {
-        const m = memorialOf(p.deathDate);
-        if (!m) return [];
+        const died = p.deathDate ? parseDate(p.deathDate) : undefined;
+        if (!died) return [];
 
+        const m = solarToLunar(died);
         const { days, date } = nextMemorial(m.day, m.month, now);
         const lunar = lunarLabel(m.day, m.month, lang);
 
         const cells = (
           <>
-            <td className={nowrap}>{lunar}</td>
-            <td className={`${td} hidden text-muted-foreground sm:table-cell`}>
-              {deathYear(p) ?? ''}
-            </td>
+            <td className={nowrap}>{lunarDateLabel(m, lang)}</td>
             <td className={nowrap}>{solarDateLabel(date)}</td>
           </>
         );
@@ -174,7 +168,7 @@ export function CalendarTab({
               </p>
             )}
           </div>
-          <p className="text-sm">{t(heading, { n: SOON })}</p>
+          {heading && <p className="text-sm">{t(heading, { n: SOON })}</p>}
         </>
       }
     >
