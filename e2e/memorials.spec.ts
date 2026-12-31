@@ -125,7 +125,7 @@ it('Vietnamese shows the columns and dates with slashes', async ({ app }) => {
   await expect(app.locator('thead').getByRole('columnheader')).toHaveText([
     'Họ tên',
     'Ngày mất (Âm lịch)',
-    'Ngày giỗ sắp tới',
+    'Ngày giỗ sắp tới (Dương lịch)',
     'Còn lại',
     'Thao tác',
   ]);
