@@ -35,13 +35,16 @@ it('shows today in the lunar calendar and the columns', async ({ app }) => {
     app.getByText(/^Today is \d{1,2} [A-Z][a-z]{2} in the lunar calendar$/),
   ).toBeVisible();
 
-  await expect(app.locator('thead').getByRole('columnheader')).toHaveText([
-    'Name',
-    'Date of death (lunar)',
-    'Next anniversary',
-    'Days left',
-    'Actions',
-  ]);
+  await expect(app.locator('thead').getByRole('columnheader')).toHaveText(
+    [
+      'Name',
+      'Date of death Lunar',
+      'Next anniversary Solar',
+      'Days left',
+      'Actions',
+    ],
+    { useInnerText: true },
+  );
 });
 
 it('lists people with a full date of death, soonest first', async ({ app }) => {
@@ -122,13 +125,16 @@ it('the row menu offers the next memorial and ten years of reminders', async ({
 it('Vietnamese shows the columns and dates with slashes', async ({ app }) => {
   await langButton(app, 'vi').click();
 
-  await expect(app.locator('thead').getByRole('columnheader')).toHaveText([
-    'Họ tên',
-    'Ngày mất (Âm lịch)',
-    'Ngày giỗ sắp tới (Dương lịch)',
-    'Còn lại',
-    'Thao tác',
-  ]);
+  await expect(app.locator('thead').getByRole('columnheader')).toHaveText(
+    [
+      'Họ tên',
+      'Ngày mất Âm lịch',
+      'Ngày giỗ sắp tới Dương lịch',
+      'Còn lại',
+      'Thao tác',
+    ],
+    { useInnerText: true },
+  );
 
   await expect(
     app.getByText(/^Hôm nay là \d{2}\/\d{2} âm lịch$/),

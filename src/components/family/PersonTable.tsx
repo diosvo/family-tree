@@ -12,9 +12,9 @@ import type { ReactNode } from 'react';
 
 /** Sticky header cell; add `py-2` unless the cell has its own padded content. */
 export const th =
-  'sticky top-0 bg-background pr-3 text-left text-xs font-normal text-muted-foreground shadow-[inset_0_-1px_0_var(--color-border)]';
+  'sticky top-0 bg-background pr-2 text-left align-top sm:pr-3 text-xs font-normal text-muted-foreground shadow-[inset_0_-1px_0_var(--color-border)]';
 
-export const td = 'py-2 pr-3 align-top';
+export const td = 'py-2 pr-2 align-top sm:pr-3';
 
 /** Full-height view: a fixed toolbar above a scrolling table. */
 export function TablePage({
@@ -31,7 +31,7 @@ export function TablePage({
       <div className="shrink-0 border-b bg-card">
         <div
           className={cn(
-            'mx-auto flex w-full max-w-3xl flex-wrap justify-between gap-2 px-4 py-3',
+            'mx-auto flex w-full max-w-3xl flex-wrap justify-between gap-2 px-3 py-3 sm:px-4',
             toolbarClassName,
           )}
         >
@@ -39,7 +39,9 @@ export function TablePage({
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
-        <div className="mx-auto w-full max-w-3xl px-4 pb-4">{children}</div>
+        <div className="mx-auto w-full max-w-3xl px-3 pb-4 sm:px-4">
+          {children}
+        </div>
       </div>
     </div>
   );

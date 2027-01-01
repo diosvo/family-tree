@@ -46,7 +46,8 @@ type View = {
   emptyHint: Key;
   /** Rows this many days away or closer are highlighted. */
   highlight: number;
-  columns: Array<{ label: Key; className?: string }>;
+  /** Header cells; `note` is a smaller line under the title. */
+  columns: Array<{ label: Key; note?: Key; className?: string }>;
   rows: (people: Person[], now: Date, t: T, lang: Lang) => Row[];
 };
 
@@ -57,7 +58,10 @@ const VIEWS: Record<CalendarView, View> = {
     empty: 'noMemorials',
     emptyHint: 'noMemorialsHint',
     highlight: SOON,
-    columns: [{ label: 'diedLunar' }, { label: 'nextMemorial' }],
+    columns: [
+      { label: 'diedOn', note: 'lunar' },
+      { label: 'nextMemorial', note: 'solar' },
+    ],
     rows: (people, now, t, lang) =>
       people.flatMap((p) => {
         const died = p.deathDate ? parseDate(p.deathDate) : undefined;
@@ -194,6 +198,11 @@ export function CalendarTab({
                   className={cn(th, 'py-2 whitespace-nowrap', c.className)}
                 >
                   {t(c.label)}
+                  {c.note && (
+                    <span className="block text-[11px] opacity-80">
+                      {t(c.note)}
+                    </span>
+                  )}
                 </th>
               ))}
               <th className={`${th} py-2 text-right`}>{t('daysLeft')}</th>
