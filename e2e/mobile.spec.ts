@@ -79,3 +79,28 @@ it('the Library drops the "Died" column on a phone', async ({ app }) => {
     app.getByRole('columnheader', { name: 'Died', exact: true }),
   ).toBeHidden();
 });
+
+it('the Calendar keeps names on one line and shows the days left under them', async ({
+  app,
+}) => {
+  await nav(app).getByRole('button', { name: 'Calendar' }).tap();
+
+  const row = app.locator('tbody tr').filter({ hasText: PEOPLE.an.name });
+
+  await expect(
+    app.getByRole('columnheader', { name: 'Days left' }),
+  ).toBeHidden();
+
+  await expect(row.locator('td').first()).toContainText(/\d+ days|Today/);
+
+  // The name sits on one line and the table fits the screen
+  const name = row.getByText(PEOPLE.an.name, { exact: true });
+  expect((await name.boundingBox())!.height).toBeLessThan(24);
+
+  const [table, screen] = await app.evaluate(() => [
+    document.querySelector('table')!.scrollWidth,
+    document.documentElement.clientWidth,
+  ]);
+
+  expect(table).toBeLessThanOrEqual(screen);
+});

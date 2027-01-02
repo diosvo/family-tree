@@ -65,12 +65,15 @@ export function PersonRow({
   person,
   onSelect,
   actions,
+  note,
   children,
 }: {
   person: Person;
   onSelect: (id: string) => void;
   /** Last cell, e.g. a menu; using it does not select the row. */
   actions?: ReactNode;
+  /** Extra line under the name. */
+  note?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -83,8 +86,9 @@ export function PersonRow({
         <span className="flex items-start gap-2">
           <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-(--c)" />
           <span>
-            {person.name}
+            <span className="whitespace-nowrap">{person.name}</span>
             <CourtesyName person={person} className="block text-xs" />
+            {note}
           </span>
         </span>
       </td>

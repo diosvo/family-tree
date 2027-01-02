@@ -188,14 +188,14 @@ export function CalendarTab({
           />
         ))}
       {upcoming.length > 0 && (
-        <table className="w-full border-collapse text-sm">
+        <table className="w-full border-collapse text-[13px] sm:text-sm">
           <thead>
             <tr>
               <th className={`${th} py-2`}>{t('name')}</th>
               {columns.map((c) => (
                 <th
                   key={c.label}
-                  className={cn(th, 'py-2 whitespace-nowrap', c.className)}
+                  className={cn(th, 'py-2 sm:whitespace-nowrap', c.className)}
                 >
                   {t(c.label)}
                   {c.note && (
@@ -205,34 +205,48 @@ export function CalendarTab({
                   )}
                 </th>
               ))}
-              <th className={`${th} py-2 text-right`}>{t('daysLeft')}</th>
+              <th className={`${th} hidden py-2 text-right sm:table-cell`}>
+                {t('daysLeft')}
+              </th>
               <th className={`${th} py-2`}>
                 <span className="sr-only">{t('actions')}</span>
               </th>
             </tr>
           </thead>
           <tbody>
-            {upcoming.map(({ p, days, cells, event }) => (
-              <PersonRow
-                key={p.id}
-                person={p}
-                onSelect={onSelect}
-                actions={<EventMenu event={event} />}
-              >
-                {cells}
-                <td
-                  className={cn(
-                    nowrap,
-                    'text-right',
-                    days <= highlight
-                      ? 'font-bold text-(--c)'
-                      : 'text-muted-foreground',
-                  )}
+            {upcoming.map(({ p, days, cells, event }) => {
+              const left = days === 0 ? t('today') : `${days} ${t('days')}`;
+
+              const tone =
+                days <= highlight
+                  ? 'font-bold text-(--c)'
+                  : 'text-muted-foreground';
+
+              return (
+                <PersonRow
+                  key={p.id}
+                  person={p}
+                  onSelect={onSelect}
+                  note={
+                    <span className={cn('block text-xs sm:hidden', tone)}>
+                      {left}
+                    </span>
+                  }
+                  actions={<EventMenu event={event} />}
                 >
-                  {days === 0 ? t('today') : `${days} ${t('days')}`}
-                </td>
-              </PersonRow>
-            ))}
+                  {cells}
+                  <td
+                    className={cn(
+                      nowrap,
+                      'hidden text-right sm:table-cell',
+                      tone,
+                    )}
+                  >
+                    {left}
+                  </td>
+                </PersonRow>
+              );
+            })}
           </tbody>
         </table>
       )}
